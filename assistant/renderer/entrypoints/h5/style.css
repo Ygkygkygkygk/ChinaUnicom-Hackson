@@ -273,6 +273,10 @@ body{background:radial-gradient(ellipse at 50% 27%,#ffffff 0,#f5f7fb 52%,#edf1f8
 .hi{color:#687284;gap:10px}
 .brand-logo{width:36px;height:36px}
 .brand-logo svg{width:36px;height:36px;filter:drop-shadow(0 5px 8px rgba(230,0,18,.14))}
+.intro .brand-logo .linbao-logo{transform-origin:50% 100%;animation:linbao-breathe 5.6s ease-in-out infinite}
+.intro .brand-logo .linbao-face{transform-origin:64px 66px;animation:linbao-look-around 8.4s ease-in-out infinite}
+.intro .brand-logo .linbao-eyes{transform-origin:64px 67px;animation:linbao-blink 6.8s linear infinite}
+.intro .brand-logo .linbao-mouth{transform-origin:65px 81px;animation:linbao-smile 8.4s ease-in-out infinite}
 h1{color:#1d2431;letter-spacing:-.9px}
 .example{margin-top:28px;padding:18px 16px 17px;border:1px solid #e8ebf2;background:linear-gradient(135deg,#f3f6ff 0,#fff7f7 100%);box-shadow:0 12px 26px rgba(33,51,92,.06);transition:transform .2s,box-shadow .2s,border-color .2s}
 .quick{margin-top:16px;gap:11px 10px}
@@ -307,4 +311,8 @@ h1{color:#1d2431;letter-spacing:-.9px}
 .btn.primary:hover,#send:hover{box-shadow:0 10px 22px rgba(230,0,18,.24)}
 #toast{border:1px solid rgba(255,255,255,.16);box-shadow:0 12px 28px rgba(20,24,36,.2);backdrop-filter:blur(10px)}
 @keyframes surface-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){.intro,.turn{animation:none!important}.product,.panel,.tile,.quick button,.opt,.btn{transition:none!important}}
+@keyframes linbao-breathe{0%,100%{transform:translateY(0) scale(1)}45%{transform:translateY(-2px) scale(1.035)}55%{transform:translateY(0) scale(1)}}
+@keyframes linbao-look-around{0%,16%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(4px) rotate(5deg)}36%{transform:translateX(-4px) rotate(-5deg)}48%{transform:translateX(0) rotate(0)}}
+@keyframes linbao-blink{0%,38%,42%,70%,74%,100%{transform:scaleY(1)}40%,72%{transform:scaleY(.06)}41%,73%{transform:scaleY(1)}}
+@keyframes linbao-smile{0%,100%{transform:scale(1)}35%{transform:scale(1.14,.86)}48%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.intro,.turn{animation:none!important}.intro .brand-logo .linbao-logo,.intro .brand-logo .linbao-face,.intro .brand-logo .linbao-eyes,.intro .brand-logo .linbao-mouth{animation:none!important}.product,.panel,.tile,.quick button,.opt,.btn{transition:none!important}}

@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" class="linbao-logo">
   <rect x="14" y="10" width="100" height="108" rx="34" fill="#e60012"/>
-  <path d="M34 66c0-18 13-31 30-31h1c17 0 30 13 30 31s-13 31-30 31h-1c-17 0-30-13-30-31Z" fill="#fff"/>
-  <circle cx="54" cy="67" r="3.6" fill="#202124"/>
-  <circle cx="76" cy="67" r="3.6" fill="#202124"/>
-  <path d="M59 81q6 5 12 0" fill="none" stroke="#202124" stroke-width="3" stroke-linecap="round"/>
+  <g class="linbao-face">
+    <path d="M34 66c0-18 13-31 30-31h1c17 0 30 13 30 31s-13 31-30 31h-1c-17 0-30-13-30-31Z" fill="#fff"/>
+    <g class="linbao-eyes" fill="#202124"><circle cx="54" cy="67" r="3.6"/><circle cx="76" cy="67" r="3.6"/></g>
+    <path class="linbao-mouth" d="M59 81q6 5 12 0" fill="none" stroke="#202124" stroke-width="3" stroke-linecap="round"/>
+  </g>
   <circle cx="88" cy="34" r="5" fill="#fff" opacity=".9"/>
 </svg>
