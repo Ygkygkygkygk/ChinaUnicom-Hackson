@@ -249,21 +249,31 @@ function batch(){
  }catch(e){toast(e.message)}
 }
 function startThread(){
- hide();tab='chat';detail=''
+ hide();closeDrawer();tab='chat';detail=''
  db.current=0
  if(thread().turns.length||thread().input)db.threads.unshift(emptyThread())
  thread().mode='';thread().hint=null;render()
 }
-function historySheet(){
+ function historySheet(){
  const items=db.threads.map((h,i)=>h.turns.length||h.input?button('resume',`<span class="clip">${esc(h.turns[0]?.text||h.input)}</span><small>${h.turns.length?stamp(h.turns.at(-1).ts):'草稿'} · ${h.turns.length} 条消息</small>`,'tile',i):'').join('')
- show('历史对话',`${hasModel()?`<div class="notice space"><div class="spread"><b>${db.offline?'仅本地匹配':'DeepSeek 辅助分析'}</b>${button('toggle',db.offline?'启用模型':'切至本地','flat red')}</div><small>启用时会将经过遮盖处理的当前需求和追问上下文发往 DeepSeek。请使用脱敏信息。</small></div>`:'<div class="notice space">本地资料模式<small>对话与档案仅保存在当前浏览器。</small></div>'}<div class="row space">${button('new',icon('plus',16)+' 新对话','btn grow')}${button('catalog',icon('grid',16)+' 产品分类','btn grow')}</div><div class="stack space">${items||'<small>还没有历史对话</small>'}</div>`,'history')
+ show('历史对话',`${hasModel()?`<div class="notice space"><div class="spread"><b>${db.offline?'联通产品库':'联宝智能分析'}</b>${button('toggle',db.offline?'启用智能分析':'使用产品库','flat red')}</div><small>对话内容会经过隐私遮盖后用于需求分析。</small></div>`:'<div class="notice space"><b>联宝业务助手</b><small>对话和客户档案会保存在当前工作台。</small></div>'}<div class="row space">${button('new',icon('plus',16)+' 新对话','btn grow')}${button('catalog',icon('grid',16)+' 产品分类','btn grow')}</div><div class="stack space">${items||'<small>还没有历史对话</small>'}</div>`,'history')
 }
 function handleForms(act,v){
  if(act==='retry')return finishTurn(findTurn(v))
+ if(act==='attachments')return attachmentMenu()
+ if(act==='pickImage')return chooseAttachment('image')
+ if(act==='pickCamera')return chooseAttachment('camera')
+ if(act==='pickFile')return chooseAttachment('file')
+ if(act==='removeAttachment'){
+  thread().attachments=(thread().attachments||[]).filter(item=>item.id!==v)
+  const preview=attachmentPreviews.get(v)
+  if(preview){URL.revokeObjectURL(preview);attachmentPreviews.delete(v)}
+  render('keep');return
+ }
  if(act==='toggle'){db.offline=!db.offline;save();historySheet();return}
  if(act==='new')return startThread()
- if(act==='tools')return historySheet()
- if(act==='resume'){hide();db.current=+v;render('end');return}
+ if(act==='tools'||act==='history'){openDrawer();return}
+ if(act==='resume'){hide();closeDrawer();db.current=+v;drawerFilter='';render('end');return}
  if(act==='inbox')return inbox()
  if(act==='all'){
   const boxes=Array.from(sheet.querySelectorAll('.records input')),want=boxes.some(x=>!x.checked)

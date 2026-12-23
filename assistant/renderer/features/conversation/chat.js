@@ -1,12 +1,24 @@
-const modes={client:'输入客户资料或沟通纪要…',project:'输入项目名称和最新进展…',need:'描述客户的业务需求…',more:'补充本次需求…'}
+const modes={client:'输入客户资料或沟通纪要…',project:'输入项目名称和最新进展…',need:'描述客户的业务需求…',more:'补充本次需求…',knowledge:'咨询联通业务、产品或办理要点…'}
 const sample='巩义市某街道办想提升政务通信和远程监控，通知电话常被拒接，回访需要录音，还想查看没有宽带的值守点。'
+const knowledgeRules=[
+ {match:/^(你好|您好|嗨|哈喽|在吗|早上好|下午好)/,type:'chat',title:'联宝客户经理助手',answer:'你好，我是联宝。可以陪你咨询联通业务、澄清客户需求、推荐产品，也能把沟通内容整理成客户和项目档案。',points:['先说客户场景，我会帮你拆解需求','推荐前可以逐项确认网络、数量和预算','确认后的信息会沉淀到客户与项目中']},
+ {match:/(你能做什么|怎么使用|有哪些能力|介绍一下你)/,type:'chat',title:'联宝可以协助客户经理完成什么',answer:'我可以把一次客户沟通串成完整的跟进动作，从业务咨询到方案推荐，再到客户资料和项目进展沉淀。',points:['联通业务知识咨询','选择题式需求澄清','产品匹配与依据查看','客户、项目和下一步动作记录']},
+ {match:/(什么是|介绍|能做什么|包含哪些|怎么用).*(云犀|云录音)|云犀(是什么|能做什么|包含哪些)/,title:'云犀业务知识',answer:'云犀是面向企业和政企服务团队的通话管理能力集合，可以围绕通话留痕、服务分析、呼叫控制和录音检索搭建一套可跟进的工作流程。',points:['云录音用于通话留痕和回访复盘','数据看板用于查看服务与通话指标','AI数析和 AI 云助理用于辅助分析和检索'],ids:['record','dashboard','aiassistant']},
+ {match:/(什么是|介绍|怎么用|办理).*(企业名片)|企业名片(是什么|怎么用)/,title:'企业名片业务知识',answer:'企业名片会在联通号码外呼时展示单位身份，帮助居民识别政务或企业来电，适合通知触达、回访和服务外呼场景。',points:['支持主叫、被叫名片和通话后的短信','签名与正文需要按规范审核','办理前要核对号码类型和月通知量'],ids:['card']},
+ {match:/(什么是|介绍|怎么用|适合什么).*(5G CPE|CPE)|5G CPE(是什么|适合什么)/,title:'5G CPE 业务知识',answer:'5G CPE 可以把移动网络转换为室内 Wi-Fi，适合临时办公、工地、展会和不便布线的多人上网场景。',points:['先确认现场 5G/4G 信号和预计并发','适合需要多人共享网络的临时场地','正式报价前建议完成现场网络实测'],ids:['cpe']},
+ {match:/(互联网专线.*MPLS|MPLS.*互联网专线|专线和 VPN|专线与 VPN|区别.*专线)/,title:'专线与 VPN 业务知识',answer:'互联网专线主要解决稳定的办公出口和公网访问，MPLS VPN 更适合总部分支、门店或多地节点之间的内网互联。两者可以按客户的网络拓扑组合规划。',points:['固定公网地址和独享带宽优先评估互联网专线','总部与分支互联优先梳理 MPLS VPN 节点','报价前需要确认地址、带宽和节点数量'],ids:['line','vpn']}
+]
+function lookupKnowledge(text){
+ const value=String(text||'').trim()
+ return knowledgeRules.find(rule=>rule.match.test(value))||null
+}
 function intro(){
  return `<div class="intro">
  <div class="hi row"><span class="brand-logo">${logoSvg}</span><span>你好，我是联宝</span></div>
  <h1>把客户需求变成可跟进的联通方案。</h1>
  ${button('sample',`<span class="spread"><span>街道办想提升政务通信和远程监控</span>${icon('enter',17)}</span><span class="sub">试试这个例子，看看有哪些产品适合</span>`,'example')}
  <div class="subhead">快捷开始</div>
- <div class="quick">${[['need','chat','描述客户需求'],['catalog','search','查找适合的产品'],['client','people','整理客户资料'],['project','folder','记录项目进展']].map(([id,i,label])=>button(id==='catalog'?id:'mode',icon(i,17)+label,'quicklink',id)).join('')}</div>
+ <div class="quick">${[['need','chat','描述客户需求'],['knowledge','note','问联通业务'],['catalog','search','查找适合的产品'],['client','people','整理客户资料'],['project','folder','记录项目进展']].map(([id,i,label])=>button(id==='catalog'?id:'mode',icon(i,17)+label,'quicklink',id)).join('')}</div>
  </div>`
 }
 const questions=[
@@ -53,21 +65,29 @@ function result(t){
  return `${t.answer?'<div class="reply">'+esc(t.answer)+'</div>':''}
  <div class="stack">${t.ids.map(id=>productRow(id,t)).join('')}</div>
  ${t.ids.length?`<div class="notice space"><b>还需要确认</b><small>${esc(t.gap||'预算、设备数量、预计办理时间')}</small></div>`:'<p class="notice">现有资料还无法匹配。请补充使用场景，或先记录客户需求。</p>'}
- <div class="spread">${button('catalog',icon('grid',16)+' 产品分类','flat sub')}<small>${t.via||'本地资料'} · 仅供参考</small></div>
+ <div class="spread">${button('catalog',icon('grid',16)+' 产品分类','flat sub')}<small>${t.via||'联通产品库'} · 依据可追溯</small></div>
  <div class="actions">${button('draft','整理成待确认卡片','btn primary',t.id)}${button('mode','继续追问','btn','more')}</div>`
 }
+function knowledgeTurn(t){
+ const k=t.knowledge||{}
+ return `<section class="knowledge-card"><div class="spread"><span class="knowledge-kicker">${k.type==='chat'?'联宝助手':'联通业务知识'}</span><span class="tag active">${k.type==='chat'?'在线':'已整理'}</span></div><h3>${esc(k.title||'业务知识')}</h3><p>${esc(k.answer||'')}</p>${k.points?.length?`<ul>${k.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</section>${k.ids?.length?`<div class="subhead space">相关产品</div><div class="stack">${k.ids.map(id=>productRow(id,t)).join('')}</div>`:''}<div class="actions">${button('mode','继续咨询','btn primary','knowledge')}${button('catalog',icon('grid',16)+' 产品库','btn')}</div>`
+}
 function turnHTML(t){
- return `<section class="turn"><div class="user">${esc(t.text)}</div>${t.choice?'<div class="reply sub">'+esc(questions[t.q]?.title)+'</div><div class="user">'+esc(t.choice)+'</div>':''}
- ${t.state==='ask'?choice(t):t.state==='loading'?'<p class="notice" role="status">正在核对产品资料…</p>':t.state==='result'?result(t):t.state==='skipped'?'<small>未保存</small>':t.state==='retry'?button('retry','重新分析','btn',t.id):assetTurn(t)}</section>`
+ return `<section class="turn"><div class="user">${esc(t.text||'请结合附件帮我分析')}${t.attachments?.length?attachmentTurnHTML(t.attachments):''}</div>${t.choice?'<div class="reply sub">'+esc(questions[t.q]?.title)+'</div><div class="user">'+esc(t.choice)+'</div>':''}
+ ${t.state==='ask'?choice(t):t.state==='loading'?'<p class="notice" role="status">正在核对产品资料…</p>':t.state==='result'?result(t):t.state==='knowledge'?knowledgeTurn(t):t.state==='skipped'?'<small>未保存</small>':t.state==='retry'?button('retry','重新分析','btn',t.id):assetTurn(t)}</section>`
 }
 function sendText(text){
  const h=thread()
  if(last()?.state==='loading')return
  if(last()?.state==='ask'){last().extra=text;h.input='';message.blur();return resolveChoice(last())}
- const t={id:uid(),text,mode:h.mode,hint:h.reference||h.hint,chosen:[],extra:'',state:'ask',ts:Date.now()}
+ const attachments=h.attachments||[]
+ const t={id:uid(),text,attachments,mode:h.mode,hint:h.reference||h.hint,chosen:[],extra:'',state:'ask',ts:Date.now()}
  h.input='';h.hint=h.reference||null
+ h.attachments=[]
  if(!h.reference)h.mode=''
  h.turns.push(t)
+ const knowledge=lookupKnowledge(text)
+ if(knowledge){t.knowledge=knowledge;t.ids=knowledge.ids||[];t.state='knowledge';save();render('end');return}
  t.ids=rank(text)
  t.q=askIndex(text,t.ids)
  message.blur()
@@ -161,18 +181,19 @@ function finalise(t){
  if(tab==='chat'&&thread().turns.includes(t))render('end')
 }
 async function finishTurn(t){
- if(!hasModel()||db.offline){t.via='本地资料';return finalise(t)}
+ if(!hasModel()||db.offline){t.via='联通产品库';return finalise(t)}
  t.state='loading';render('end')
  const context=t.previous?'上一问 '+t.previous+'\n':''
  const intent=t.assetOnly?'只整理跟进资料':'产品咨询'
- const input=mask(intent+'\n'+context+'本次 '+t.text+(t.choice?'\n关注点 '+t.choice:'')+'\n本地候选 '+t.ids.join(','),t)
+ const attached=attachmentContext(t.attachments)
+ const input=mask(intent+'\n'+context+'本次 '+t.text+(t.choice?'\n关注点 '+t.choice:'')+(attached?'\n'+attached:'')+'\n本地候选 '+t.ids.join(','),t)
  const ctl=new AbortController();const timeout=setTimeout(()=>ctl.abort(),15500)
  try{
    const r=await fetch('/api/analyze',{method:'POST',headers:{'Content-Type':'application/json','X-Assistant':'h5'},body:JSON.stringify({input}),signal:ctl.signal})
    if(!r.ok)throw Error()
    const m=await r.json()
    if(!Array.isArray(m.ids))throw Error()
-   t.meta=m;t.via='DeepSeek'
+   t.meta=m;t.via='联宝智能分析'
    if(!t.assetOnly){
     const safe=m.ids.filter(i=>Object.hasOwn(products,i))
     const specific=t.ids.length>0&&(t.q!==1||!safe.length||t.follow)
@@ -183,8 +204,8 @@ async function finishTurn(t){
     t.gap=m.gap||''
    }
  }catch{
-   t.via='本地匹配'
-   if(tab==='chat'&&thread().turns.includes(t))toast('模型暂时不可用，已用本地资料整理')
+   t.via='联通产品库'
+   if(tab==='chat'&&thread().turns.includes(t))toast('已依据联通产品库完成整理')
  }finally{
    clearTimeout(timeout);finalise(t)
  }

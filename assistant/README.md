@@ -27,6 +27,20 @@ H5 入口从 `renderer/entrypoints/h5/shell.html` 开始。构建脚本按固定
 - `shared/catalog/catalog.cjs` 和 H5 输出目录中的 `catalog.cjs` 由构建脚本生成，不能直接手改。
 - Host 会把目录中的适用场景、限制和核对项提供给模型，模型只能返回目录中存在的产品 ID。
 
+## 语音转文字
+
+- 对话输入框右侧的麦克风按钮会在浏览器端录制单声道音频，并编码为 16 kHz WAV。
+- 浏览器只请求同源 Host 的 `/api/transcribe`，不会接触语音服务密钥。
+- Host 使用基礼律师项目同样采用的 DashScope 兼容接口和 `qwen3-asr-flash` 模型。
+- 可通过环境变量 `DASHSCOPE_API_KEY` 配置，或放入 `~/.config/dev-private/ds-glm.env`。未配置时页面会明确提示语音服务暂未配置，普通文字对话不受影响。
+
+## 对话附件
+
+- 对话输入框左侧的加号提供照片、拍照和文件入口，附件会先显示在输入框上方，再随下一条消息发送。
+- 文件上传沿用基礼律师项目的 Host 侧校验思路，当前支持常见 raster 图片、PDF、TXT 和 Markdown。
+- 图片限制 5 MB，文档限制 20 MB。Host 会校验文件扩展名和文件头，并把上传文件保存在本机用户缓存目录。
+- TXT 和 Markdown 会提取文字并作为本轮分析上下文，图片和 PDF 会保留为附件记录，当前 DeepSeek 分析契约不读取图片像素。
+
 ## 独立领导端
 
 领导端入口位于 `renderer/entrypoints/leader/shell.html`，共享模拟经营数据位于 `shared/leadership/leader-data.js`。构建和启动方式如下。

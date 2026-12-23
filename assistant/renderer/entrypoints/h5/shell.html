@@ -11,17 +11,25 @@
 <body data-model="local">
 <div id="phone">
   <div id="surface">
+    <button type="button" id="drawer-toggle" data-act="drawer" aria-label="打开对话侧边栏" title="打开对话侧边栏"></button>
     <main id="feed" tabindex="-1"></main>
     <div id="compose">
       <div id="context"></div>
+      <div id="attachment-preview" aria-live="polite"></div>
+      <div id="voice-panel" hidden></div>
       <form id="entry">
-        <button type="button" id="more" data-act="tools" aria-label="更多操作" title="历史对话、清空上下文和产品分类"></button>
+        <button type="button" id="more" data-act="attachments" aria-label="添加文件或照片" title="添加文件或照片"></button>
+        <button type="button" id="voice-toggle" aria-label="语音输入" title="语音输入"></button>
         <textarea id="message" aria-label="消息" rows="1" placeholder="输入客户的大致需求…" maxlength="1500"></textarea>
         <button id="send" type="submit" aria-label="发送"></button>
       </form>
+      <input id="attachment-input" type="file" hidden multiple>
     </div>
     <nav id="tabs" aria-label="主导航"></nav>
   </div>
+  <div id="drawer-backdrop" hidden></div>
+  <aside id="drawer" aria-label="对话侧边栏" aria-hidden="true"></aside>
+  <div id="gesture-edge" aria-hidden="true"></div>
   <div id="overlay" hidden><section id="sheet" tabindex="-1" aria-modal="true" role="dialog"></section></div>
   <div id="toast" role="status"></div>
 </div>

@@ -18,6 +18,16 @@ async function launch(t,width=393,height=852){
 }
 const btn=(p,name)=>p.getByRole('button',{name,exact:true})
 const see=(p,txt)=>p.getByText(txt,{exact:true}).first().waitFor({state:'visible'})
+async function openConversationDrawer(p){
+ const height=(await p.viewportSize()).height
+ const y=Math.round(height/2)
+ await p.mouse.move(2,y);await p.mouse.down();await p.mouse.move(110,y,{steps:6});await p.mouse.up()
+ await see(p,'历史对话')
+}
+async function startNewConversation(p){
+ await openConversationDrawer(p)
+ await p.locator('#drawer').getByRole('button',{name:'新对话',exact:true}).click()
+}
 async function send(p,txt){await p.getByRole('textbox',{name:'消息'}).fill(txt);await btn(p,'发送').click()}
 const shot=(p,name)=>p.screenshot({animations:'disabled',path:'output/客户经理助手-H5/验收/'+name+'.png'})
 test('在 393 × 852 中从无顶栏首页发起街道办对话，追问稳定可见，单选直接给出三款有依据的推荐',async t=>{
@@ -74,7 +84,7 @@ test('无归属的两条记录只进未归档，从两个列表均可查看，�
   await btn(p,'记录项目进展').click()
   await send(p,input)
   await btn(p,'确认保存为未归档').click()
-  await btn(p,'新对话').click()
+  await startNewConversation(p)
  }
  await btn(p,'客户').click();await see(p,'未归档 2')
  await btn(p,'项目').click();await btn(p,'未归档 2').click()
@@ -119,13 +129,13 @@ test('对同一需求连续询问资费，能换到不同客户的消防场景�
  await btn(p,'继续追问').click()
  await send(p,'互联网专线的 10M 标准资费是多少？')
  await p.locator('.turn').last().getByText(/1,600/).first().waitFor({timeout:20000})
- await btn(p,'新对话').click()
+ await startNewConversation(p)
  await send(p,'某学校的宿舍要一个烟感方案，关注消防告警')
  await p.locator('.opt').first().click()
  await p.getByText('雁飞智能烟感',{exact:true}).waitFor({timeout:22000})
  assert.equal(await p.getByText('互联网专线',{exact:true}).count(),0)
  await btn(p,'历史对话').click()
- await p.locator('[role=dialog]').getByText(/300人/).click()
+ await p.locator('#drawer').getByText(/300人/).click()
  await p.getByText('互联网专线',{exact:true}).first().waitFor()
 })
 test('模型服务用脱敏语句理解非关键词请求，定价仍使用手册档位',{skip:!process.env.TEST_URL},async t=>{
@@ -214,17 +224,44 @@ test('底部产品入口可以浏览目录、按分类筛选并搜索新增的�
  await see(p,'推荐理由')
  await p.getByText(/联通云犀/).first().waitFor()
 })
+test('快捷入口可以咨询联通业务并展开相关产品',async t=>{
+ const p=await launch(t)
+ await btn(p,'问联通业务').click()
+ await send(p,'云犀是什么？')
+ await see(p,'云犀业务知识')
+ await see(p,'云犀 · 云录音')
+ await see(p,'云犀 · 数据看板')
+ await p.getByText('查看详情',{exact:true}).first().click()
+ await see(p,'推荐理由')
+ await see(p,'依据与限制')
+})
 test('本地推荐会先处理网络约束，再区分临时上网和总部互联',async t=>{
  const p=await launch(t)
  await send(p,'工地没有固定宽带，需要多人临时办公')
  await btn(p,'没有宽带，有移动信号').click()
  await p.getByText('5G CPE',{exact:true}).first().waitFor()
  assert.equal(await p.getByText('MPLS VPN',{exact:true}).count(),0)
- await btn(p,'新对话').click()
+ await startNewConversation(p)
  await send(p,'两个厂区总部和分支需要内网互联')
  await btn(p,'总部与分支互联').click()
  await btn(p,'下一步').click()
  await p.getByText('MPLS VPN',{exact:true}).first().waitFor()
+})
+test('左上角可以新建和恢复对话，加号可以选择照片或文件并附在下一条消息',async t=>{
+ const p=await launch(t)
+ assert.equal(await p.locator('#topbar').count(),0)
+ await btn(p,'打开对话侧边栏').click()
+ await see(p,'历史对话')
+ await p.keyboard.press('Escape')
+ await startNewConversation(p)
+ await btn(p,'添加文件或照片').click()
+ await see(p,'照片')
+ await p.getByRole('button',{name:/^照片/}).click()
+ await p.locator('#attachment-input').setInputFiles({name:'现场.jpg',mimeType:'image/jpeg',buffer:Buffer.from([0xff,0xd8,0xff,0xd9])})
+ await see(p,'现场.jpg')
+ await btn(p,'发送').click()
+ await p.locator('.user').filter({hasText:'请结合附件帮我分析'}).first().waitFor()
+ await openConversationDrawer(p)
 })
 test('仅说联系人也能给出归属建议，确认前向模型请求不带本地姓名和号码',{skip:!process.env.TEST_URL},async t=>{
  const p=await launch(t)

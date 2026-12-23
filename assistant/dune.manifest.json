@@ -62,6 +62,16 @@
         "网格项目明细",
         "领导端状态说明"
       ]
+    },
+    {
+      "name": "live2d-mascot",
+      "path": "renderer/features/live2d-mascot",
+      "entry": "live2d.js",
+      "owns": [
+        "Live2D 实验入口",
+        "示例模型加载",
+        "模型生命周期和交互验证"
+      ]
     }
   ],
   "client": {

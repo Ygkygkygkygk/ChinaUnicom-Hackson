@@ -1,1 +1,1 @@
-{"name":"conversation","entry":"chat.js","ownedBy":"conversation","imports":["shared/catalog","client"]}
+{"name":"conversation","entry":"chat.js","ownedBy":"conversation","owns":["对话流程","选择追问","推荐结果","对话中的待确认卡片","语音转文字"],"imports":["shared/catalog","client"]}

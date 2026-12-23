@@ -1,0 +1,11 @@
+{
+  "name": "live2d-mascot",
+  "entry": "live2d.js",
+  "purpose": "独立的 Live2D 播放器和示例模型实验能力",
+  "runtime": "renderer",
+  "model": "Live2D Cubism 官方 Mao 示例模型，仅用于验证",
+  "license": {
+    "runtime": "MIT，l2d-widget 0.1.2",
+    "model": "Live2D Free Material License，须遵守 Mao 角色条款"
+  }
+}

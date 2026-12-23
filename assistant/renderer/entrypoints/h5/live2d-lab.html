@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Live2D 吉祥物实验入口</title>
+  <link rel="stylesheet" href="./live2d-lab.css">
+</head>
+<body>
+  <main class="lab-shell">
+    <header class="lab-header">
+      <p class="eyebrow">中国联通 H5 · 独立实验入口</p>
+      <h1>Live2D 吉祥物播放验证</h1>
+      <p>当前使用 Live2D 官方 Mao 示例模型验证运行时能力，暂不代表联通吉祥物最终资产。</p>
+    </header>
+    <section class="lab-card" aria-labelledby="verification-title">
+      <div class="lab-card-head">
+        <div>
+          <p class="eyebrow">运行时验证</p>
+          <h2 id="verification-title">l2d-widget + Cubism 示例模型</h2>
+        </div>
+        <span id="live2d-status" data-kind="info" role="status">等待启动</span>
+      </div>
+      <div class="lab-actions">
+        <button id="live2d-start" type="button">加载模型</button>
+        <button id="live2d-lipsync" type="button">演示口型</button>
+        <button id="live2d-sleep" type="button">休息状态</button>
+        <button id="live2d-destroy" type="button" class="secondary">销毁模型</button>
+      </div>
+      <p id="live2d-metrics" class="metrics">加载耗时 <strong>—</strong> · FPS <strong>—</strong> · 模型 <strong>Mao</strong></p>
+      <div id="live2d-fallback" class="live2d-fallback" role="img" aria-label="Live2D 兼容性预览">
+        <div class="fallback-topline"><span>兼容性预览</span><span>红白机器人示意</span></div>
+        <div class="fallback-speech">你好，我是联通 H5 的 Live2D 吉祥物预览</div>
+        <div class="mascot-stage" id="mascot-stage">
+          <svg class="mascot-svg" viewBox="0 0 320 380" aria-hidden="true">
+            <defs>
+              <linearGradient id="mascot-body" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#ffffff" />
+                <stop offset="1" stop-color="#eceff4" />
+              </linearGradient>
+              <linearGradient id="mascot-red" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#ff4a4f" />
+                <stop offset="1" stop-color="#d90019" />
+              </linearGradient>
+              <linearGradient id="mascot-screen" x1="0" x2="1" y1="0" y2="1">
+                <stop offset="0" stop-color="#163e73" />
+                <stop offset="1" stop-color="#07182e" />
+              </linearGradient>
+              <filter id="mascot-shadow" x="-30%" y="-30%" width="160%" height="170%">
+                <feDropShadow dx="0" dy="12" stdDeviation="10" flood-color="#8c1d2b" flood-opacity=".2" />
+              </filter>
+            </defs>
+            <g class="mascot-bob" filter="url(#mascot-shadow)">
+              <ellipse cx="160" cy="354" rx="92" ry="13" fill="#b53b47" opacity=".16" />
+              <g class="mascot-arm mascot-arm-left">
+                <path d="M70 238 C38 244 27 273 48 293 C62 306 81 297 86 278 L96 249 Z" fill="url(#mascot-red)" />
+                <circle cx="50" cy="290" r="17" fill="#fff" stroke="#d90019" stroke-width="5" />
+              </g>
+              <g class="mascot-arm mascot-arm-right">
+                <path d="M250 238 C282 244 293 273 272 293 C258 306 239 297 234 278 L224 249 Z" fill="url(#mascot-red)" />
+                <circle cx="270" cy="290" r="17" fill="#fff" stroke="#d90019" stroke-width="5" />
+              </g>
+              <path d="M73 226 C76 184 101 157 160 157 C219 157 244 184 247 226 L260 326 C237 346 83 346 60 326 Z" fill="url(#mascot-body)" stroke="#dfe4ec" stroke-width="4" />
+              <path d="M88 244 C110 265 210 265 232 244 L237 322 C209 338 111 338 83 322 Z" fill="#e60012" opacity=".94" />
+              <path d="M115 270 C130 279 190 279 205 270 L203 316 C185 326 135 326 117 316 Z" fill="#fff" opacity=".9" />
+              <path d="M143 291 C153 283 167 283 177 291 L170 305 C163 310 157 310 150 305 Z" fill="#e60012" />
+              <g class="mascot-head">
+                <path d="M92 72 C92 30 228 30 228 72 L243 170 C232 207 88 207 77 170 Z" fill="url(#mascot-body)" stroke="#dfe4ec" stroke-width="4" />
+                <path d="M106 81 C106 47 214 47 214 81 L226 151 C214 181 106 181 94 151 Z" fill="url(#mascot-screen)" />
+                <g class="mascot-eye mascot-eye-left"><ellipse cx="133" cy="117" rx="12" ry="16" fill="#fff" /><circle cx="135" cy="120" r="5" fill="#e60012" /></g>
+                <g class="mascot-eye mascot-eye-right"><ellipse cx="187" cy="117" rx="12" ry="16" fill="#fff" /><circle cx="185" cy="120" r="5" fill="#e60012" /></g>
+                <path class="mascot-mouth" d="M145 148 Q160 161 175 148 Q160 177 145 148" fill="#ff6a71" stroke="#fff" stroke-width="3" />
+                <path d="M160 42 L160 17" stroke="#d90019" stroke-width="6" stroke-linecap="round" />
+                <circle cx="160" cy="14" r="9" fill="#e60012" />
+                <path d="M80 88 C47 78 46 115 79 126" fill="none" stroke="#e60012" stroke-width="12" stroke-linecap="round" />
+                <path d="M240 88 C273 78 274 115 241 126" fill="none" stroke="#e60012" stroke-width="12" stroke-linecap="round" />
+                <circle cx="160" cy="190" r="9" fill="#e60012" />
+              </g>
+              <path d="M130 206 L160 232 L190 206" fill="none" stroke="#e60012" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+            </g>
+          </svg>
+        </div>
+        <p class="fallback-caption">当前浏览器未完成 WebGL 模型初始化，已显示可见预览。它不是中国联通正式吉祥物资产。</p>
+      </div>
+      <div class="verification-grid">
+        <div><strong>自动验证</strong><span>眨眼、物理摆动、idle motion</span></div>
+        <div><strong>指针交互</strong><span>移动指针观察头部轻微转动</span></div>
+        <div><strong>口型演示</strong><span>提示文字或按钮驱动嘴巴开合</span></div>
+        <div><strong>资源管理</strong><span>销毁后移除 Canvas 和 WebGL 资源</span></div>
+      </div>
+      <ol id="live2d-log" class="log" aria-label="运行日志"></ol>
+    </section>
+  </main>
+  <script src="./vendor/l2d-widget.min.js"></script>
+  <script>globalThis.L2D_WIDGET = globalThis.L2D_WIDGET || L2D_WIDGET</script>
+  <script src="./live2d.js"></script>
+  <script>Live2DLab.bind(); Live2DLab.start()</script>
+</body>
+</html>

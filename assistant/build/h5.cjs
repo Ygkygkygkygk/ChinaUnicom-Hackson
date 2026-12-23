@@ -13,6 +13,8 @@ const sourceOrder=[
   'shared/catalog/prices.js',
   'features/product-catalog/catalog.js',
   'features/assets/assets.js',
+  'features/conversation/attachments.js',
+  'features/conversation/voice.js',
   'features/conversation/chat.js',
   'client/app.js',
 ]
