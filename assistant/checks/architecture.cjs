@@ -43,7 +43,8 @@ for(const file of rendererFiles.filter(x=>x.includes('/features/'))){
   for(const other of featureFiles){
     if(file.startsWith(other))continue
     const otherName=other.split(path.sep).at(-1)
-    if(text.includes(otherName+'/')||text.includes(otherName+'.js'))fail.push('Feature 之间出现直接依赖 '+file+' -> '+other)
+    const escaped=otherName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+    if(new RegExp(`(?:from\\s+|require\\(\\s*|import\\s+)['\"][^'\"]*${escaped}(?:/|\\.js)(?:['\"]|/)`).test(text))fail.push('Feature 之间出现直接依赖 '+file+' -> '+other)
   }
 }
 const baseline=JSON.parse(read('assistant/checks/baseline.json'))

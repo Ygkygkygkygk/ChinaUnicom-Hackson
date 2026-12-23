@@ -27,7 +27,7 @@ function phase(text,base){
  for(let i=8;i>=0;i--)if(rules[i].test(clean))return i
  return base
 }
-const labels={card:'政务通信',camera:'远程监控',record:'通话管理',mobile:'移动通信',ftto:'办公组网',line:'互联网专线',sec:'专线安全',vpn:'组网互联',cloud:'云联网',smoke:'烟感告警',radio:'人员调度',cpe:'无线宽带',wifi:'移动办公'}
+const labels={card:'政务通信',camera:'远程监控',record:'通话管理',location:'人员定位',video:'视频名片',dashboard:'数据看板',control:'呼叫管理',aidata:'通话分析',aiassistant:'录音查询',mobile:'移动通信',ftto:'办公组网',line:'互联网专线',sec:'专线安全',vpn:'组网互联',cloud:'云联网',smoke:'烟感告警',radio:'人员调度',cpe:'无线宽带',dongle:'随意连',wifi:'移动办公'}
 function tokens(s){return (s||'').split(/[\s、,，;；]+/).filter(Boolean)}
 const combine=(a,b)=>[...new Set([...tokens(a),...tokens(b)])].join('、')
 function extract(t){
@@ -174,7 +174,9 @@ function handleAssets(act,v){
  else if(act==='update'){
   const isC=tab==='people',p=isC?null:proj(v),c=cust(p?.cid||v)
   tab='chat';detail=''
-  db.threads.unshift({...emptyThread(),mode:isC?'client':'project',hint:{cid:c.id,pid:p?.id||'',name:p?.name||c.name}});db.current=0
+  const type=isC?'client':'project'
+  const reference={type,cid:c.id,pid:p?.id||'',name:p?.name||c.name}
+  db.threads.unshift({...emptyThread(),mode:type,hint:reference,reference,referenceCleared:false});db.current=0
   render();message.focus()
  }else if(typeof handleForms==='function')handleForms(act,v)
 }

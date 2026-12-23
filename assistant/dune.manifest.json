@@ -1,15 +1,118 @@
 {
   "framework": "dune-inspired",
   "purpose": "把项目约束固化到目录、构建和检查中",
-  "entrypoints": [{"name":"h5","path":"renderer/entrypoints/h5/shell.html","output":["index.html","output/客户经理助手-H5/客户经理助手.html"]}],
-  "features": [
-    {"name":"conversation","path":"renderer/features/conversation","entry":"chat.js","owns":["对话流程","选择追问","推荐结果","对话中的待确认卡片"]},
-    {"name":"assets","path":"renderer/features/assets","entry":"assets.js","owns":["客户资料","项目进度","未归档记录","资产详情"]},
-    {"name":"product-catalog","path":"renderer/features/product-catalog","entry":"catalog.js","owns":["产品目录","产品匹配","参考价格","资料依据"]}
+  "entrypoints": [
+    {
+      "name": "h5",
+      "path": "renderer/entrypoints/h5/shell.html",
+      "output": [
+        "index.html",
+        "output/客户经理助手-H5/客户经理助手.html"
+      ]
+    },
+    {
+      "name": "leader",
+      "path": "renderer/entrypoints/leader/shell.html",
+      "output": [
+        "output/联宝领导端/联宝领导端.html"
+      ]
+    }
   ],
-  "client": {"path":"renderer/client","owns":["浏览器状态","本地记忆","渲染调度","用户事件分发"]},
-  "host": {"path":"host","entry":"server.cjs","owns":["本机 HTTP 服务","DeepSeek 调用","脱敏与服务端安全边界"]},
-  "shared": [{"path":"shared/catalog","owns":["产品目录","标准资费"]},{"path":"shared/contracts","owns":["Host API 契约"]}],
-  "generated": ["index.html","output/客户经理助手-H5/客户经理助手.html","output/客户经理助手-H5/catalog.cjs","output/客户经理助手-H5/server.cjs"],
-  "checks": ["node assistant/checks/architecture.cjs","bash assistant/verify.sh"]
+  "features": [
+    {
+      "name": "conversation",
+      "path": "renderer/features/conversation",
+      "entry": "chat.js",
+      "owns": [
+        "对话流程",
+        "选择追问",
+        "推荐结果",
+        "对话中的待确认卡片"
+      ]
+    },
+    {
+      "name": "assets",
+      "path": "renderer/features/assets",
+      "entry": "assets.js",
+      "owns": [
+        "客户资料",
+        "项目进度",
+        "未归档记录",
+        "资产详情"
+      ]
+    },
+    {
+      "name": "product-catalog",
+      "path": "renderer/features/product-catalog",
+      "entry": "catalog.js",
+      "owns": [
+        "产品目录",
+        "产品匹配",
+        "参考价格",
+        "资料依据"
+      ]
+    },
+    {
+      "name": "leadership-dashboard",
+      "path": "renderer/features/leadership-dashboard",
+      "entry": "dashboard.js",
+      "owns": [
+        "领导端经营总览",
+        "指标网格分析",
+        "网格项目明细",
+        "领导端状态说明"
+      ]
+    }
+  ],
+  "client": {
+    "path": "renderer/client",
+    "owns": [
+      "浏览器状态",
+      "本地记忆",
+      "渲染调度",
+      "用户事件分发"
+    ]
+  },
+  "host": {
+    "path": "host",
+    "entry": "server.cjs",
+    "owns": [
+      "本机 HTTP 服务",
+      "DeepSeek 调用",
+      "脱敏与服务端安全边界"
+    ]
+  },
+  "shared": [
+    {
+      "path": "shared/catalog",
+      "owns": [
+        "产品目录",
+        "标准资费"
+      ]
+    },
+    {
+      "path": "shared/contracts",
+      "owns": [
+        "Host API 契约"
+      ]
+    },
+    {
+      "path": "shared/leadership",
+      "owns": [
+        "领导端模拟经营数据",
+        "指标与网格关系",
+        "项目贡献口径"
+      ]
+    }
+  ],
+  "generated": [
+    "index.html",
+    "output/客户经理助手-H5/客户经理助手.html",
+    "output/客户经理助手-H5/catalog.cjs",
+    "output/客户经理助手-H5/server.cjs"
+  ],
+  "checks": [
+    "node assistant/checks/architecture.cjs",
+    "bash assistant/verify.sh"
+  ]
 }

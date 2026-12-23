@@ -48,8 +48,24 @@ small,.sub{font-size:13px;color:var(--muted);font-weight:400}
 ::placeholder{color:#888991;font-weight:400}
 #context:not(:empty){display:flex;align-items:center;justify-content:space-between;padding:1px 6px 7px;font-size:13px;color:var(--muted)}
 #context button{padding:5px}
+#context:has(.reference-card){display:block;padding:0 0 7px}
+.reference-card{display:flex;align-items:center;gap:8px;width:100%;min-height:54px;border:1px solid #ed8993;border-radius:11px;background:#fff8f8;color:var(--red);padding:8px 8px 8px 10px;box-shadow:0 3px 10px #e600120b;font-size:12px;line-height:1.25}
+.reference-copy{flex:1;min-width:0}
+.reference-prefix{display:block;font-size:11px;font-weight:600;line-height:1.2;margin-bottom:4px}
+.reference-body{display:flex;align-items:center;gap:8px;min-width:0}
+.reference-icon{display:grid;place-items:center;flex:none;color:var(--red)}
+.reference-name{display:block;min-width:0}
+.reference-name strong{display:block;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reference-name small{display:block;margin-top:1px;font-size:11px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.reference-card.compact{min-height:35px;padding:6px 7px 6px 9px;border-radius:10px;gap:6px}
+.reference-card.compact .reference-compact-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:500}
+.reference-close{display:grid!important;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;padding:0!important;color:var(--muted);font-size:17px;line-height:1}
+.reference-close:hover{background:#ffe9eb;color:var(--red)}
+.context-mode{display:flex;align-items:center;justify-content:space-between;width:100%}
 .intro{padding:7px 4px 0}
 .hi{font-size:16px;color:#61626a;gap:10px}
+.brand-logo{display:grid;place-items:center;width:32px;height:32px;flex:none}
+.brand-logo svg{display:block;width:32px;height:32px}
 .example{display:block;width:100%;margin:30px 0 32px;border-radius:18px;padding:17px 15px 16px 16px;background:linear-gradient(115deg,#f5f5f7,#f8f8fa);font-size:15px;line-height:1.65}
 .example .sub{margin-top:5px;display:block}
 .example .ico{color:#6f717a}
@@ -75,6 +91,7 @@ small,.sub{font-size:13px;color:var(--muted);font-weight:400}
 .product,.panel,.tile{background:white;border:1px solid #e1e1e6;border-radius:16px;padding:15px 16px;width:100%;min-width:0}
 .product{display:flex;justify-content:space-between;align-items:center;gap:9px;min-height:87px}
 .product strong{display:block;line-height:1.4;font-size:17px}
+.product small{display:block;margin-top:5px;line-height:1.5;color:var(--muted)}
 .price{display:block;font-weight:550;font-size:15px;margin-top:5px}
 .details{font-size:13px;color:var(--red);white-space:nowrap;display:flex;align-items:center;gap:1px}
 .flat{font-size:14px;min-height:38px;display:inline-flex;align-items:center;gap:5px;justify-content:center;flex-shrink:0;border-radius:10px}
@@ -91,6 +108,9 @@ small,.sub{font-size:13px;color:var(--muted);font-weight:400}
 .circle{background:var(--tint)}
 .caption{font-size:14px;color:var(--muted);margin:20px 0 6px}
 .source{background:var(--tint);font-size:13px;padding:12px 14px;border-radius:12px;color:#565761;margin:12px 0}
+.catalog-groups{gap:8px}
+.catalog-groups .btn{min-height:36px;padding:6px 12px;font-size:13px}
+#product-count{white-space:nowrap}
 #toast{pointer-events:none;position:absolute;max-width:88%;width:max-content;bottom:calc(var(--safe) + 74px);left:50%;transform:translateX(-50%);background:#26262cee;color:white;border-radius:15px;font-size:14px;z-index:18;text-align:center}
 #toast:not(:empty){padding:10px 17px}
 .tag{background:var(--tint);padding:4px 10px;font-size:12px;border-radius:10px;color:#60616b}

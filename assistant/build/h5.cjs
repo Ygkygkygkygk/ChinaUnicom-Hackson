@@ -8,6 +8,7 @@ const rendererRoot=path.join(assistantRoot,'renderer')
 const outputRoot=path.join(projectRoot,'output/客户经理助手-H5')
 const sharedCatalogRoot=path.join(projectRoot,'assistant/shared/catalog')
 const read=relative=>fs.readFileSync(path.join(relative.startsWith('shared/')?assistantRoot:rendererRoot,relative),'utf8')
+const logo=fs.readFileSync(path.join(rendererRoot,'entrypoints/h5/linbao-logo.svg'),'utf8').trim()
 const sourceOrder=[
   'shared/catalog/prices.js',
   'features/product-catalog/catalog.js',
@@ -21,7 +22,7 @@ function build(){
   new Function(code)
   const shell=read('entrypoints/h5/shell.html')
   const style=read('entrypoints/h5/style.css')
-  const html=shell.replace('/*STYLE*/',()=>style).replace('/*APP*/',()=>code)
+  const html=shell.replace('/*STYLE*/',()=>style).replace('/*LOGO*/',()=>JSON.stringify(logo)).replace('/*APP*/',()=>code)
   fs.mkdirSync(outputRoot,{recursive:true})
   fs.writeFileSync(path.join(outputRoot,'客户经理助手.html'),html)
   fs.writeFileSync(path.join(projectRoot,'index.html'),html)

@@ -1,0 +1,10 @@
+{
+  "name": "leadership-dashboard",
+  "owns": [
+    "领导端经营总览",
+    "指标网格分析",
+    "网格项目明细",
+    "领导端状态说明"
+  ],
+  "entry": "dashboard.js"
+}

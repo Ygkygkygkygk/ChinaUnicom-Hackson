@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s)
 const feed=$('#feed'), message=$('#message'), sheet=$('#sheet')
 const esc=v=>String(v??'').replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]))
+const logoSvg=globalThis.__LINBAO_LOGO__||'<svg viewBox="0 0 128 128" aria-hidden="true"><rect x="14" y="10" width="100" height="108" rx="34" fill="#e60012"/><path d="M34 66c0-18 13-31 30-31h1c17 0 30 13 30 31s-13 31-30 31h-1c-17 0-30-13-30-31Z" fill="#fff"/><circle cx="54" cy="67" r="3.6" fill="#202124"/><circle cx="76" cy="67" r="3.6" fill="#202124"/><path d="M59 81q6 5 12 0" fill="none" stroke="#202124" stroke-width="3" stroke-linecap="round"/></svg>'
 const icons={
  chat:'M20.8 11.5c0 5-3.9 8.5-8.9 8.5a10 10 0 0 1-4.1-.85L3 20.5l1.3-4.6a8 8 0 0 1-1.2-4.4C3.1 6.6 7 3 12 3s8.8 3.6 8.8 8.5ZM8 11.7h.1m3.8 0h.1m3.8 0h.1',
  people:'M3 20v-1.4C3 15.7 5.5 14 9.2 14s6.2 1.7 6.2 4.6V20M9.2 11.2a3.9 3.9 0 1 0 0-7.8 3.9 3.9 0 1 0 0 7.8ZM16 4a3.8 3.8 0 0 1 0 7.2m1.6 3c2.3.6 3.5 2.2 3.5 4.6V20',
@@ -31,7 +32,7 @@ window.visualViewport?.addEventListener('resize',keyboardFit)
 window.visualViewport?.addEventListener('scroll',keyboardFit)
 const storageKey='unicom.assistant.v2'
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9)
-function emptyThread(){return {id:uid(),turns:[],input:'',mode:'',hint:null}}
+function emptyThread(){return {id:uid(),turns:[],input:'',mode:'',hint:null,reference:null,referenceCleared:false}}
 let db,tab='chat',detail='',modal='',beforeModal=null
 try{db=JSON.parse(localStorage.getItem(storageKey))}catch{}
 if(!db)db={threads:[emptyThread()],customers:[],projects:[],inbox:[],current:0}
@@ -47,11 +48,27 @@ function hide(){
  $('#overlay').hidden=true;$('#surface').inert=false;modal='';sheet.replaceChildren()
  if(beforeModal?.isConnected)beforeModal.focus({preventScroll:true})
 }
+function referenceHTML(h){
+ const ref=h.reference
+ if(ref){
+  const p=ref.pid?proj(ref.pid):null
+  const c=ref.cid?cust(ref.cid):null
+  const type=ref.type||(ref.pid?'project':'client')
+  const name=p?.name||c?.name||ref.name||'当前资料'
+  const sub=p?.cid?cust(p.cid)?.name:(c?.industry||'客户资料')
+  const compact=h.turns.length>0
+  if(compact)return `<div class="reference-card compact" role="status" aria-label="持续引用${esc(name)}"><span class="reference-icon">${icon('folder',17)}</span><span class="reference-compact-text">持续编辑 · ${esc(name)}</span>${button('unset',icon('close',15),'reference-close','','解除引用')}</div>`
+  const title=type==='project'?'项目进展':'客户资料'
+  return `<div class="reference-card" role="status" aria-label="正在补充${esc(title)}"><div class="reference-copy"><span class="reference-prefix">正在补充${title}</span><span class="reference-body"><span class="reference-icon">${icon('folder',19)}</span><span class="reference-name"><strong>${esc(name)}</strong>${sub?`<small>${esc(sub)}</small>`:''}</span></span></div>${button('unset',icon('close',15),'reference-close','','解除引用')}</div>`
+ }
+ if(h.mode||h.hint)return `<div class="context-mode"><span>${esc(h.hint?.name||modes[h.mode])}</span>${button('unset','取消','flat')}</div>`
+ return h.turns.length?button('tools',icon('clock',16)+' 历史对话','flat')+button('new',icon('plus',16)+' 新对话','flat'):''
+}
 $('#overlay').onclick=e=>{if(e.target===$('#overlay'))hide()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#overlay').hidden)hide()})
-const nav=[['chat','对话'],['people','客户'],['folder','项目']]
+const nav=[['chat','对话'],['people','客户'],['folder','项目'],['grid','产品']]
 function render(scroll='start'){
- $('#tabs').innerHTML=nav.map(([id,name])=>`<button data-act="tab" data-v="${id}" ${id===tab?'aria-current="page"':''}>${icon(id,23)}${name}</button>`).join('')
+ $('#tabs').innerHTML=nav.map(([id,name])=>`<button data-act="tab" data-v="${id==='grid'?'product':id}" ${id===tab||id==='grid'&&tab==='product'?'aria-current="page"':''}>${icon(id,23)}${name}</button>`).join('')
  const chat=tab==='chat'
  $('#compose').hidden=!chat
  const old=feed.scrollTop
@@ -59,10 +76,13 @@ function render(scroll='start'){
    feed.innerHTML=thread().turns.length?thread().turns.map(turnHTML).join(''):intro()
    message.value=thread().input;grow()
    const t=thread()
-   $('#context').innerHTML=t.mode||t.hint?`<span>${esc(t.hint?.name||modes[t.mode])}</span>${button('unset','取消','flat')}`:t.turns.length?button('tools',icon('clock',16)+' 历史对话','flat')+button('new',icon('plus',16)+' 新对话','flat'):''
-   message.placeholder=modes[t.mode]||'输入客户的大致需求…'
+   $('#context').innerHTML=referenceHTML(t)
+   message.placeholder=t.reference
+    ? (t.reference.type==='project'?'继续补充这个项目…':'继续补充这个客户…')
+    : modes[t.mode]||'输入客户的大致需求…'
    $('#send').disabled=last()?.state==='loading'
- }else feed.innerHTML=assetsHTML()
+ }else if(tab==='product')feed.innerHTML=productCatalogHTML(catalogQuery,catalogGroup)
+ else feed.innerHTML=assetsHTML()
  if(scroll==='end'){
   feed.scrollTop=feed.scrollHeight
   const key=feed.querySelector('.turn:last-child .confirm,.turn:last-child .ask')
@@ -78,6 +98,14 @@ function render(scroll='start'){
 function grow(){message.style.height='auto';message.style.height=message.scrollHeight+'px'}
 $('#more').innerHTML=icon('plus',23);$('#send').innerHTML=icon('arrow',22)
 feed.addEventListener('input',e=>{if(e.target.id==='extra'&&last()?.state==='ask'){last().extra=e.target.value;save()}})
+document.addEventListener('input',e=>{
+ if(e.target.id!=='product-filter')return
+ catalogQuery=e.target.value
+ const entries=$('#product-entries')
+ if(entries)entries.innerHTML=catalogEntries(catalogQuery,catalogGroup)||'<p class="notice">没有找到匹配的产品。可以换一个场景或关键词。</p>'
+ const count=$('#product-count')
+ if(count)count.textContent=list.filter(p=>(!catalogGroup||p.group===catalogGroup)&&(!catalogQuery||simple([p.name,p.group,p.reason,p.detail,p.limit,p.check,...p.words].join(' ')).includes(simple(catalogQuery)))).length+' 项产品与解决方案'
+})
 message.oninput=()=>{thread().input=message.value;grow();save()}
 message.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&e.keyCode!==229){e.preventDefault();$('#entry').requestSubmit()}}
 $('#entry').onsubmit=e=>{e.preventDefault();if(message.value.trim())sendText(message.value.trim());else message.focus()}
@@ -86,7 +114,11 @@ document.addEventListener('click',e=>{
  const {act,v=''}=b.dataset
  if(act==='tab'){tab=v;detail='';render(tab==='chat'?'end':'start');return}
  if(act==='close')return hide()
- if(act==='unset'){thread().mode='';thread().hint=null;return render('end')}
+ if(act==='unset'){
+   const h=thread()
+   h.mode='';h.hint=null;h.reference=null;h.referenceCleared=true
+   return render('end')
+ }
  if(handleChat(act,v,b)!==false)return
  handleAssets(act,v,b)
 })

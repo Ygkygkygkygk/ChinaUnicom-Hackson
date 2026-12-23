@@ -2,15 +2,15 @@ const modes={client:'输入客户资料或沟通纪要…',project:'输入项目
 const sample='巩义市某街道办想提升政务通信和远程监控，通知电话常被拒接，回访需要录音，还想查看没有宽带的值守点。'
 function intro(){
  return `<div class="intro">
- <div class="hi row"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 36 36"><path fill="#e60012" d="M17 4C8.3 4 2 10 2 18c0 3.7 1.4 6.8 3.9 9.3l-1 5.4 6.8-2C22.5 34.5 32 27.2 32 18S25 4 17 4Z"/><path d="M10 18q7 10 14 0" stroke="white" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="m28 0 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" stroke="white" stroke-width="1.6" fill="#e60012"/></svg>你好，我可以帮你</div>
- <h1>把客户需求变成可跟进的方案。</h1>
+ <div class="hi row"><span class="brand-logo">${logoSvg}</span><span>你好，我是联宝</span></div>
+ <h1>把客户需求变成可跟进的联通方案。</h1>
  ${button('sample',`<span class="spread"><span>街道办想提升政务通信和远程监控</span>${icon('enter',17)}</span><span class="sub">试试这个例子，看看有哪些产品适合</span>`,'example')}
  <div class="subhead">快捷开始</div>
  <div class="quick">${[['need','chat','描述客户需求'],['catalog','search','查找适合的产品'],['client','people','整理客户资料'],['project','folder','记录项目进展']].map(([id,i,label])=>button(id==='catalog'?id:'mode',icon(i,17)+label,'quicklink',id)).join('')}</div>
  </div>`
 }
 const questions=[
- {title:'这个客户更关注哪类问题？',items:[['政务身份展示与通知','card'],['通话记录和客户服务','record'],['现场远程视频监控','camera']]},
+ {title:'这个客户更关注哪类问题？',items:[['政务身份展示与通知','card'],['通话记录、服务分析和回访','record,aidata,aiassistant'],['现场远程视频监控','camera']]},
  {title:'客户主要想解决什么问题？',items:[['电话接通与通话管理','card,record'],['手机套餐和办公网络','mobile,ftto'],['专线、异地互联或上云','line,vpn,cloud'],['远程监控、消防或调度','camera,smoke,radio'],['临时场地或出差上网','cpe,wifi']]},
  {title:'现场有哪些网络条件？',items:[['有固定宽带','ftto'],['没有宽带，有移动信号','cpe'],['网络情况还没确认','']]},
  {title:'还需要一起考虑哪些能力？',multi:true,items:[['固定公网地址','line'],['防护与清洗','sec'],['总部与分支互联','vpn'],['云资源互通','cloud'],['只考虑原需求','-']]},
@@ -18,9 +18,9 @@ const questions=[
 ]
 function askIndex(text,ids){
  if(!ids.length)return 1
- if(ids.some(x=>x==='card'||x==='record'))return 0
+ if(ids.some(x=>['card','record','video','control','aidata','aiassistant','dashboard'].includes(x)))return 0
  if(ids.some(x=>['line','vpn','sec','cloud'].includes(x)))return 3
- if(ids.some(x=>['camera','ftto','wifi','cpe'].includes(x)))return 2
+ if(ids.some(x=>['camera','ftto','wifi','cpe','dongle','smoke'].includes(x)))return 2
  return 4
 }
 function choice(t){
@@ -46,8 +46,8 @@ function productDetail(param){
  <h3 class="caption">下一步</h3><p>${esc(p.check)}</p>${button('consult','在对话里问这款产品','btn full primary space',id)}`,'product')
 }
 function catalog(filter=''){
- const filtered=list.filter(p=>!filter||p.group===filter)
- show('产品分类',`<div class="row wrap space">${['',...categories].map(c=>button('catalog',c||'全部','btn'+(c===filter?' primary':''),c)).join('')}</div><div class="stack space">${filtered.map(p=>productRow(p.id)).join('')}</div>`,'catalog')
+ catalogGroup=filter;catalogQuery=''
+ show('产品分类',productCatalogHTML(catalogQuery,catalogGroup),'catalog')
 }
 function result(t){
  return `${t.answer?'<div class="reply">'+esc(t.answer)+'</div>':''}
@@ -64,8 +64,10 @@ function sendText(text){
  const h=thread()
  if(last()?.state==='loading')return
  if(last()?.state==='ask'){last().extra=text;h.input='';message.blur();return resolveChoice(last())}
- const t={id:uid(),text,mode:h.mode,hint:h.hint,chosen:[],extra:'',state:'ask',ts:Date.now()}
- h.input='';h.hint=null;h.mode='';h.turns.push(t)
+ const t={id:uid(),text,mode:h.mode,hint:h.reference||h.hint,chosen:[],extra:'',state:'ask',ts:Date.now()}
+ h.input='';h.hint=h.reference||null
+ if(!h.reference)h.mode=''
+ h.turns.push(t)
  t.ids=rank(text)
  t.q=askIndex(text,t.ids)
  message.blur()
@@ -97,6 +99,7 @@ function handleChat(act,v,b){
  }
  if(act==='proceed')return resolveChoice(last())
  if(act==='catalog')return catalog(categories.includes(v)?v:'')
+ if(act==='productGroup'){catalogGroup=categories.includes(v)?v:'';if(tab==='product'){render('keep');return}return catalog(catalogGroup)}
  if(act==='product')return productDetail(v)
  if(act==='mode'){thread().mode=v;render('end');message.focus();return}
  if(act==='consult'){hide();if(last()?.state==='ask')startThread();tab='chat';thread().input=products[v].name+'，';thread().mode='more';render('end');message.focus();return}
@@ -120,7 +123,7 @@ function prepareTurn(t,h){
  const note=/记一下|记一笔|记录一下|帮我记|记录项目|整理客户|更新|跟进了|联系人|已报价|已签|签约了|已完成|预算改为|约了|已提交|已发送|已交付|已验收|进入|暂缓|暂停|提交了|计划下周|安排了/.test(t.text)
  const assetsOnly=t.mode==='project'||t.mode==='client'||(!t.mode&&!asking&&(note||(!t.ids.length&&/预算|下一步|联系人|电话是|拜访|谈了/.test(t.text))))
  const prev=prior?.state==='saved'&&!prior.loose?prior:(prior?.state==='skipped'?null:prior?.d)
- if(!t.hint&&prev?.cid&&!prev.loose&&(!t.ids.length||t.mode==='more')&&!/另一|新客户/.test(t.text)){
+ if(!t.hint&&!h.referenceCleared&&prev?.cid&&!prev.loose&&(!t.ids.length||t.mode==='more')&&!/另一|新客户/.test(t.text)){
   t.hint={cid:prev.cid,pid:prev.pid}
  }
  if(assetsOnly){
