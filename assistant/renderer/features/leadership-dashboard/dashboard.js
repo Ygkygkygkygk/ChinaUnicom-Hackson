@@ -26,6 +26,7 @@
     return m?.grids?.find(x=>x.name===state.gridId)||m?.grids?.[0]||null
   }
   const gridProjects=(state)=>data().projects.filter(p=>p.grid===state.gridId)
+  const managerForGrid=grid=>data().projects.find(p=>p.grid===grid)?.manager||'待确认'
   const contribution=(project,metricId)=>Number(project.metricContributions?.[metricId]||0)
   const projectState=p=>{
     if(['待澄清','待支撑','待客户确认','待回访','待验收','待回款'].includes(p.status))return 'warning'
@@ -36,15 +37,27 @@
   const icon=name=>`<span class="leader-icon" aria-hidden="true">${({overview:'◉',grid:'▦',projects:'▤',focus:'✓',back:'‹',arrow:'→',filter:'≡',close:'×',clock:'◷',refresh:'↻'}[name]||'•')}</span>`
   const pill=(text,kind='neutral')=>`<span class="leader-pill ${kind}">${esc(text)}</span>`
   const select=(id,options,value,cls='leader-select')=>`<select id="${id}" class="${cls}" data-action="select" data-select="${id}" aria-label="${esc(id)}">${options.map(([v,l])=>`<option value="${esc(v)}" ${v===value?'selected':''}>${esc(l)}</option>`).join('')}</select>`
+  const workbench=globalThis.createLeaderWorkbench({esc,select})
   const sectionHead=(title,sub='')=>`<div class="leader-section-head"><div><h2>${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div></div>`
   const onMap=state=>state.page==='grid'&&state.gridView==='map'
+  const primaryPages=[
+    ['overview','经营总览','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
+    ['key-projects','重点项目','M8 6V4h8v2M3 7h18v13H3zM3 12q9 5 18 0m-9 0v2'],
+    ['tasks','任务督办','m3 6 2 2 3-4m3 3h10M3 13l2 2 3-4m3 3h10M3 20l2 2 3-4m3 3h10'],
+    ['brief','周会简报','M3 4h18v12H3zM12 16v5m-5 0 5-5 5 5']
+  ]
+  function renderSidebar(state){
+    const current=primaryPages.some(([id])=>id===state.page)?state.page:'overview'
+    const reviewCount=workbench.reviews(state.workbench).length
+    return `<aside class="leader-sidebar"><nav class="leader-primary-nav" aria-label="领导端页面导航">${primaryPages.map(([id,title,path])=>`
+      <button type="button" aria-label="${title}" data-action="page" data-page="${id}" ${id==='tasks'&&reviewCount?`data-count="${reviewCount}"`:''} ${id===current?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><span>${title}</span></button>`).join('')}</nav></aside>`
+  }
   function renderHeader(state){
     const mapMode=onMap(state)
     const monthOptions=[[data().currentMonth,'2026 年 12 月'],[data().previousMonth,'2026 年 11 月']]
     const metricOptions=[['all','全部指标'],...data().metrics.map(m=>[m.id,m.name])]
     const statusOptions=[['normal','正常数据'],['loading','加载中'],['empty','无数据'],['error','数据异常'],['incomplete','口径待确认']]
     return `<header class="leader-topbar"><div class="leader-topbar-actions">
-      <nav class="leader-quick-nav" aria-label="领导端页面导航"><button type="button" data-action="page" data-page="overview" class="${state.page==='overview'?'active':''}">经营总览</button><button type="button" data-action="page" data-page="grid" class="${state.page==='grid'?'active':''}">网格进度</button><button type="button" data-action="page" data-page="projects" class="${state.page==='projects'?'active':''}">项目明细</button><button type="button" data-action="page" data-page="focus" class="${state.page==='focus'?'active':''}">待我关注</button></nav>
       ${mapMode?gridMap.back():''}
       ${mapMode?'':select('month',monthOptions,state.month)}
       ${state.page==='overview'?select('metric-filter',metricOptions,state.metricFilter):''}
@@ -87,15 +100,15 @@
     </section>`
   }
   function renderGridDetail(state,m){
-    const g=m.grids.find(x=>x.name===state.gridId), key=g?statusKey(rate(g.actual,g.target)):'normal', projects=data().projects.filter(p=>p.grid===state.gridId)
-    return `<section class="card leader-grid-detail" data-level="${key}"><div class="leader-card-head"><div><h3>${esc(g?.name||'请选择网格')}</h3><p>指标 ${esc(m.name)} · ${projects.length} 个项目</p></div>${g?pill(statusLabel(key),key):''}</div>${g?`<div class="grid-big-number">${fmt(g.actual)}<small>/ ${fmt(g.target)} ${esc(m.unit)}</small></div><div class="leader-progress large"><span style="width:${Math.min(100,pct(g.actual,g.target))}%"></span></div><div class="grid-detail-meta"><div><small>完成率</small><b>${pct(g.actual,g.target)}%</b></div><div><small>差额</small><b>${fmt(g.target-g.actual)} ${esc(m.unit)}</b></div><div><small>项目数</small><b>${projects.length} 个</b></div><div><small>责任经理</small><b>${esc(projects[0]?.manager||'待确认')}</b></div></div><div class="grid-risk-note">当前阻塞　${esc(projects.find(p=>['待澄清','待支撑','待客户确认','待回访','待验收','待回款'].includes(p.status))?.risk||'暂无明显阻塞')}</div><button type="button" class="leader-btn primary full" data-action="page" data-page="projects">查看 ${esc(g.name)} 项目　›</button>`:'<div class="leader-inline-empty">请选择一个网格</div>'}</section>`
+    const g=m.grids.find(x=>x.name===state.gridId), key=g?statusKey(rate(g.actual,g.target)):'normal', projects=gridProjects(state)
+    return `<section class="card leader-grid-detail" data-level="${key}"><div class="leader-card-head"><div><h3>${esc(g?.name||'请选择网格')}</h3><p>指标 ${esc(m.name)} · ${projects.length} 个项目</p></div>${g?pill(statusLabel(key),key):''}</div>${g?`<div class="grid-big-number">${fmt(g.actual)}<small>/ ${fmt(g.target)} ${esc(m.unit)}</small></div><div class="leader-progress large"><span style="width:${Math.min(100,pct(g.actual,g.target))}%"></span></div><div class="grid-detail-meta"><div><small>完成率</small><b>${pct(g.actual,g.target)}%</b></div><div><small>差额</small><b>${fmt(g.target-g.actual)} ${esc(m.unit)}</b></div><div><small>项目数</small><b>${projects.length} 个</b></div><div><small>责任经理</small><b>${esc(managerForGrid(state.gridId))}</b></div></div><div class="grid-risk-note">当前阻塞　${esc(projects.find(p=>['待澄清','待支撑','待客户确认','待回访','待验收','待回款'].includes(p.status))?.risk||'暂无明显阻塞')}</div><button type="button" class="leader-btn primary full" data-action="page" data-page="projects">查看 ${esc(g.name)} 项目　›</button>`:'<div class="leader-inline-empty">请选择一个网格</div>'}</section>`
   }
   function renderGridList(state,m){
     const sort=state.gridSort||'rate'
     const rows=[...m.grids].sort((a,b)=>sort==='gap'?(b.target-b.actual)-(a.target-a.actual):sort==='actual'?b.actual-a.actual:sort==='trend'?0:rate(b.actual,b.target)-rate(a.actual,a.target))
     return `<section class="card leader-list-card"><div class="leader-card-head"><div><h3>全部网格 · ${esc(m.name)}</h3><p>排序后可直接进入网格项目明细</p></div><div class="leader-filter-group">${select('grid-sort',[['rate','按完成率排序'],['actual','按完成金额排序'],['gap','按差额排序'],['trend','按趋势排序']],sort)}<button type="button" class="leader-btn" aria-label="项目明细" data-action="page" data-page="projects">查看项目明细</button></div></div><div class="leader-table-wrap"><table class="leader-table"><thead><tr><th>网格</th><th>目标</th><th>完成</th><th>完成率</th><th>差额</th><th>趋势</th><th>状态</th><th>操作</th></tr></thead><tbody>${rows.map(g=>{const key=statusKey(rate(g.actual,g.target));return `<tr><td><b>${esc(g.name)}</b><small>${esc(data().projects.filter(p=>p.grid===g.name).map(p=>p.manager).filter(Boolean)[0]||'待确认')}</small></td><td>${fmt(g.target)} ${esc(m.unit)}</td><td>${fmt(g.actual)} ${esc(m.unit)}</td><td><strong class="${statusClass(key)}">${pct(g.actual,g.target)}%</strong></td><td>${fmt(g.target-g.actual)} ${esc(m.unit)}</td><td class="trend-up">↑ ${g.name==='园区网格'?'12':'5'}%</td><td>${pill(statusLabel(key),key)}</td><td><button type="button" class="leader-link" data-action="grid" data-grid="${esc(g.name)}">查看　›</button></td></tr>`}).join('')}</tbody></table></div></section>`
   }
-  const gridMap=globalThis.createLeaderMap({data,esc,fmt,pct,rate,bands,statusKey,statusLabel,select,renderGridDetail,renderStatePanel})
+  const gridMap=globalThis.createLeaderMap({data,esc,fmt,pct,rate,bands,statusKey,statusLabel,select,managerForGrid,renderGridDetail,renderStatePanel})
   function renderGrid(state){
     if(onMap(state))return gridMap.render(state,metric(state.metricId,state.month))
     const m=metric(state.metricId,state.month)
@@ -133,8 +146,11 @@
     return `<div class="leader-drawer-backdrop" data-action="close-drawer"><aside class="leader-drawer" role="dialog" aria-label="项目详情"><div class="leader-drawer-head"><div><span class="leader-eyebrow">${esc(project.grid)}</span><h2>${esc(project.name)}</h2></div><button type="button" class="leader-close" data-action="close-drawer">×</button></div><div class="leader-drawer-body"><div class="drawer-stats"><div><small>项目金额</small><b>${project.amount?`${fmt(project.amount)} 万元`:'—'}</b></div><div><small>当前阶段</small><b>${esc(project.stage)}</b></div><div><small>客户经理</small><b>${esc(project.manager)}</b></div><div><small>完成进度</small><b>${fmt(project.progress)}%</b></div></div><div class="drawer-progress"><div class="leader-progress large"><span style="width:${Math.min(100,project.progress)}%"></span></div></div><div class="drawer-block"><h3>下一步动作</h3><p>${esc(project.nextAction)}</p></div><div class="drawer-block"><h3>风险或阻塞</h3><p class="drawer-risk">${esc(project.risk)}</p></div><div class="drawer-block"><h3>最近跟进</h3><p>${esc(project.lastFollow||'暂无记录')}</p></div><div class="drawer-block"><h3>领导端任务</h3>${events.length?events.map(e=>`<div class="drawer-task"><b>${esc(e.action)}</b><small>${esc(e.priority)} · ${esc(e.due)} · ${esc(e.state)}</small></div>`).join(''):'<p>暂无单独交办</p>'}</div></div><div class="leader-drawer-foot"><button type="button" class="leader-btn" data-action="close-drawer">返回项目列表</button><button type="button" class="leader-btn primary" data-action="toast" data-message="已记录后续动作（演示）">记录后续动作</button></div></aside></div>`
   }
   function render(state){
+    if(workbench.isPage(state.page)){
+      return `<div class="leader-shell workbench-page">${renderSidebar(state)}<main class="leader-main">${workbench.render(state.page,state.workbench)}</main>${workbench.renderPanel(state.workbench)}<div id="leader-toast" aria-live="polite"></div></div>`
+    }
     const content=state.demoState==='normal'||onMap(state)?state.page==='overview'?renderOverview(state):state.page==='grid'?renderGrid(state):state.page==='projects'?renderProjects(state):renderFocus(state):renderStatePanel(state)
-    return `<div class="leader-shell${onMap(state)?' map-page':''}"><main class="leader-main">${renderHeader(state)}${content}</main>${state.drawer?renderDrawer(data().projects.find(p=>p.id===state.drawer)):''}<div id="leader-toast" aria-live="polite"></div></div>`
+    return `<div class="leader-shell${onMap(state)?' map-page':''}">${renderSidebar(state)}<main class="leader-main">${renderHeader(state)}${content}</main>${state.drawer?renderDrawer(data().projects.find(p=>p.id===state.drawer)):''}<div id="leader-toast" aria-live="polite"></div></div>`
   }
-  globalThis.LeaderFeature={render,gridMap,metric,metricsFor,selectedGrid,statusKey,statusLabel,contribution}
+  globalThis.LeaderFeature={render,gridMap,workbench,metric,metricsFor,selectedGrid,statusKey,statusLabel,contribution}
 })()

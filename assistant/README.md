@@ -32,7 +32,8 @@ H5 入口从 `renderer/entrypoints/h5/shell.html` 开始。构建脚本按固定
 领导端入口位于 `renderer/entrypoints/leader/shell.html`，共享模拟经营数据位于 `shared/leadership/leader-data.js`。构建和启动方式如下。
 
 ```bash
+npm ci
 node leader-server.cjs
 ```
 
-默认预览地址为 `http://127.0.0.1:4190/`。它与客户经理 H5 使用独立入口、独立导航和独立浏览器状态。
+默认预览地址为 `http://127.0.0.1:4190/`。从「网格进度」进入地图。地图使用 MapLibre GL JS，经本机 Host 加载 OpenFreeMap 的郑州矢量底图，无需 API Key。点击「3D 建筑」进入倾斜视角，建筑覆盖取决于底图数据。底图样式加载失败时可继续使用「仅网格」视图。三个网格是带经纬度的模拟业务边界。

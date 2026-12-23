@@ -21,16 +21,95 @@ async function launch(t,width,height){
 const screenshot=(page,name)=>page.screenshot({animations:'disabled',path:`output/联宝领导端/验收/${name}.png`})
 const heading=(page,name)=>page.getByRole('heading',{name,exact:true})
 
-test('从经营总览点击网格进度后，顶部导航仍与原位置左对齐',async t=>{
+test('左侧只有四个一级入口，网格地图经经营总览进入',async t=>{
   const page=await launch(t,1440,900)
   const nav=page.getByRole('navigation',{name:'领导端页面导航'})
-  const overview=await nav.boundingBox()
+  assert.deepEqual(await nav.getByRole('button').allTextContents(),['经营总览','重点项目','任务督办','周会简报'])
+  const side=await nav.boundingBox()
+  const content=await page.getByRole('main').boundingBox()
+  assert.ok(side.x+side.width<=content.x)
+  await page.getByRole('button',{name:'网格进度',exact:true}).click()
+  await page.getByRole('region',{name:'郑州市网格地图'}).waitFor()
+  assert.equal(await nav.getByRole('button',{name:'经营总览'}).getAttribute('aria-current'),'page')
+})
 
-  await nav.getByRole('button',{name:'网格进度',exact:true}).click()
-  await page.getByRole('button',{name:'返回经营总览',exact:true}).waitFor()
-  const grid=await nav.boundingBox()
+test('重点项目按原数据展示 18 项记录，可查找并查看项目详情',async t=>{
+  const page=await launch(t,1440,900)
+  await page.getByRole('button',{name:'重点项目',exact:true}).click()
+  const list=page.getByRole('table',{name:'重点项目清单'}).locator('tbody')
+  assert.equal(await list.getByRole('row').count(),18)
+  const project=list.getByRole('row').filter({hasText:'嵩岳铝业'})
+  assert.match(await project.innerText(),/AI 应用一期.*投标应答.*待澄清.*帽带系挂是否本期必验？.*索取采购方书面澄清.*梁津玮/s)
+  await page.getByRole('searchbox',{name:'搜索客户、项目、责任人'}).fill('嵩岳铝业')
+  assert.equal(await list.getByRole('row').count(),1)
+  await project.getByRole('button',{name:'嵩岳铝业'}).click()
+  const detail=page.getByRole('dialog',{name:'嵩岳铝业 AI 应用一期'})
+  await detail.getByText('两个厂区，48 路视频试点。视频不出厂，硬件由客户提供。员工按岗位查制度，首期预算 50 万元。',{exact:true}).waitFor()
+})
 
-  assert.ok(Math.abs(grid.x-overview.x)<1,`导航左边距从 ${overview.x}px 变为 ${grid.x}px`)
+test('任务督办保留原始交办和反馈，复核结果刷新后仍可查看',async t=>{
+  const page=await launch(t,1440,900)
+  await page.getByRole('button',{name:'任务督办',exact:true}).click()
+  const table=page.getByRole('table',{name:'任务督办清单'})
+  assert.equal(await table.locator('tbody').getByRole('row').count(),5)
+  await page.getByRole('button',{name:'待复核 1',exact:true}).click()
+  const task=table.getByRole('row').filter({hasText:'智远学校'})
+  assert.match(await task.innerText(),/夏宁.*验收会前核对客户签认.*待复核.*已收到联调记录，缺客户签认页/s)
+  await task.getByRole('button',{name:'复核',exact:true}).click()
+  const detail=page.getByRole('dialog',{name:'任务详情 · 智远学校'})
+  await detail.getByRole('textbox',{name:'复核意见'}).fill('已补齐客户签认页。')
+  await detail.getByRole('button',{name:'确认办结',exact:true}).click()
+  await page.getByRole('button',{name:'已办结',exact:true}).click()
+  await page.reload()
+  await table.getByRole('row').filter({hasText:'智远学校'}).getByRole('button',{name:'查看',exact:true}).click()
+  await detail.getByText('已补齐客户签认页。',{exact:true}).waitFor()
+})
+
+test('周会简报沿用原台账内容，编辑后可保存和导出',async t=>{
+  const page=await launch(t,1440,900)
+  await page.getByRole('button',{name:'周会简报',exact:true}).click()
+  const brief=page.getByRole('textbox',{name:'简报正文'})
+  const draft=await brief.inputValue({timeout:1500})
+  assert.match(draft,/政企经营周会简报　｜　12 月 21 日 · 模拟/)
+  assert.match(draft,/算网签约完成 180 \/ 300 万元（60%），还差 120 万元。制造网格缺口最大，差 68 万元。/)
+  assert.match(draft,/待复核 1 项，领导交办跟进中 4 项。/)
+  assert.match(draft,/夏宁 · 智远学校　已收到联调记录，缺客户签认页/)
+  const revised=draft+'\n下次周会复核。'
+  await brief.fill(revised)
+  await page.getByRole('button',{name:'确认保存',exact:true}).click()
+  await page.reload()
+  assert.equal(await brief.inputValue(),revised)
+  const download=page.waitForEvent('download')
+  await page.getByRole('button',{name:'导出文本',exact:true}).click()
+  assert.equal(fs.readFileSync(await (await download).path(),'utf8'),revised)
+})
+
+test('郑州地图可旋转和缩放，点击三个网格会更新右侧详情',async t=>{
+  const page=await launch(t,1440,900)
+  await page.getByRole('button',{name:'网格进度',exact:true}).click()
+  const map=page.getByRole('region',{name:'郑州市网格地图'})
+  const compass=map.getByRole('button',{name:/恢复正北/})
+  await map.getByRole('button',{name:'顺时针旋转地图'}).click({timeout:1200})
+  await map.getByRole('button',{name:/恢复正北.*25°/}).waitFor()
+  await compass.click()
+  await map.getByRole('button',{name:/恢复正北.*0°/}).waitFor()
+
+  const west=map.getByRole('button',{name:/^制造网格 .*预警/})
+  const east=map.getByRole('button',{name:/^园区网格 .*正常/})
+  const distance=async()=>Math.abs((await east.boundingBox()).x-(await west.boundingBox()).x)
+  const initialDistance=await distance()
+  await map.getByRole('button',{name:'放大地图'}).click()
+  assert.ok(await distance()>initialDistance+10)
+  await map.getByRole('button',{name:'恢复全图'}).click()
+
+  for(const [name,manager] of [['制造网格','梁津玮'],['园区网格','陈川'],['行业网格','夏宁']]){
+    const marker=map.getByRole('button',{name:new RegExp('^'+name+' ')})
+    assert.ok(await marker.getByText('责任经理 '+manager,{exact:true}).isVisible())
+    await marker.click()
+    const detail=page.locator('.leader-grid-detail')
+    assert.equal(await detail.getByRole('heading',{level:3}).innerText(),name)
+    assert.ok(await detail.getByText(manager,{exact:true}).isVisible())
+  }
 })
 
 test('1440 × 900 从经营总览进入网格地图、列表和项目明细',async t=>{
@@ -56,7 +135,7 @@ test('1440 × 900 从经营总览进入网格地图、列表和项目明细',asy
   await page.getByRole('dialog',{name:'项目详情'}).waitFor()
   await page.getByRole('button',{name:'返回项目列表',exact:true}).click()
   assert.equal(await page.getByRole('dialog',{name:'项目详情'}).count(),0)
-  await page.locator('.leader-quick-nav [data-page="grid"]').click()
+  await page.getByRole('button',{name:'网格进度',exact:true}).click()
   await page.getByRole('button',{name:'列表视图',exact:true}).click()
   assert.equal(await page.locator('.leader-list-card .leader-table tbody tr').count(),3)
   await screenshot(page,'1440-网格列表')
@@ -66,18 +145,18 @@ test('1920 × 1080 视图保持宽屏结构，地图区域、排序和关注事�
   const page=await launch(t,1920,1080)
   await page.locator('.leader-overview-summary').waitFor()
   assert.ok((await page.evaluate(()=>({w:document.documentElement.scrollWidth,i:innerWidth}))).w<=1920)
-  await page.locator('.leader-quick-nav [data-page="grid"]').click()
+  await page.getByRole('button',{name:'网格进度',exact:true}).click()
   await page.locator('.leader-grid-layout').waitFor()
   assert.equal(await heading(page,'算网签约 · 网格进度分析').count(),0)
   await page.locator('.leader-map-region[data-grid="制造网格"]').click()
   await page.getByRole('button',{name:'列表视图',exact:true}).click()
   await page.locator('#grid-sort').selectOption('gap')
-  await page.locator('.leader-quick-nav [data-page="projects"]').click()
+  await page.locator('.leader-list-card').getByRole('button',{name:'项目明细',exact:true}).click()
   await page.locator('.leader-project-summary').waitFor()
   assert.equal(await heading(page,'制造网格 · 项目明细').count(),0)
   await page.locator('#project-filter').selectOption('risk')
   assert.ok(await page.locator('.project-table tbody tr').count()>=1)
-  await page.locator('.leader-quick-nav [data-page="focus"]').click()
+  await page.getByRole('button',{name:'查看待我关注',exact:true}).click()
   await page.locator('.leader-focus-table').waitFor()
   assert.equal(await heading(page,'待我关注').count(),0)
   assert.ok(await page.getByText('今日需要协调',{exact:true}).count()>=1)
@@ -104,19 +183,10 @@ test('共享模拟数据可核算，金额、数量和网格汇总一致',async 
   for(const row of result){assert.equal(row.target,row.targetSum,row.name);assert.equal(row.actual,row.actualSum,row.name)}
 })
 
-test('街道切片连续，地图、差额卡、排名、筛选和项目选择联动',async t=>{
+test('底图离线时，地图标记、差额卡、排名、筛选和项目选择仍然联动',async t=>{
   const page=await launch(t,1440,900)
-  const tileRequests=[]
-  page.on('request',req=>{if(req.url().endsWith('.png'))tileRequests.push(req.url())})
   await page.locator('[data-metric=signing]').click()
-  const tiles=page.locator('.leader-map-tile')
-  await tiles.evaluateAll(list=>Promise.all(list.map(img=>img.decode())))
-  const order=await tiles.evaluateAll(list=>list.map(img=>{
-    const {x,y}=img.getBoundingClientRect()
-    return {x,y,file:img.src.split('/').pop()}
-  }).sort((a,b)=>a.y-b.y||a.x-b.x).map(img=>img.file))
-  assert.deepEqual(order,['3339-1624.png','3340-1624.png','3341-1624.png',
-    '3339-1625.png','3340-1625.png','3341-1625.png','3339-1626.png','3340-1626.png','3341-1626.png'])
+  await page.getByRole('button',{name:'仅网格',pressed:true}).waitFor()
   assert.deepEqual(await page.locator('.map-cards small').allTextContents(),['缺口 68 万元','缺口 21 万元','缺口 31 万元'])
   const detail=page.locator('.leader-grid-detail h3')
   const mark=page.getByRole('button',{name:'制造网格 43% 预警',exact:true})
@@ -128,18 +198,11 @@ test('街道切片连续，地图、差额卡、排名、筛选和项目选择�
   await page.locator('.map-cards [data-grid="行业网格"]').click()
   assert.equal(await page.locator('.leader-rank-row[aria-pressed=true]').getAttribute('data-grid'),'行业网格')
   await page.getByRole('button',{name:/预警.*1 个网格/}).click()
-  assert.equal(await page.locator('.map-area:visible').count(),1)
+  assert.equal(await page.locator('.leader-map-region:visible').count(),1)
   assert.equal(await page.locator('.leader-rank-row:visible').count(),1)
   assert.equal(await detail.innerText(),'制造网格')
   await page.getByRole('button',{name:/显示全部网格/}).click()
-  const before=await mark.boundingBox()
-  await page.getByRole('button',{name:'放大地图'}).click()
-  const enlarged=await mark.boundingBox()
-  assert.ok(enlarged.x<before.x-40)
-  assert.ok(Math.abs(enlarged.width-before.width)<1)
-  await page.getByRole('button',{name:'恢复全图'}).click()
-  assert.ok(Math.abs((await mark.boundingBox()).x-before.x)<1)
-  assert.equal(tileRequests.length,9)
+  assert.equal(await page.locator('.leader-map-region:visible').count(),3)
   await page.locator('.leader-rank-row[data-grid="园区网格"]').click()
   assert.equal(await detail.innerText(),'园区网格')
   await page.locator('.leader-grid-detail [data-page="projects"]').click()
@@ -148,9 +211,10 @@ test('街道切片连续，地图、差额卡、排名、筛选和项目选择�
 
 test('320 和 390 像素宽下地图和差额卡不溢出，标签不相交，列表可返回',async t=>{
   const page=await launch(t,390,844)
-  await page.locator('.leader-quick-nav [data-page="grid"]').click()
+  await page.getByRole('button',{name:'网格进度',exact:true}).click()
   for(const width of [390,320]){
     await page.setViewportSize({width,height:844})
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
     const layout=await page.evaluate(()=>{
       const boxes=[...document.querySelectorAll('.leader-map-region,.map-layers,.map-zoom')].map(n=>n.getBoundingClientRect())
       const overlap=boxes.some((a,i)=>boxes.slice(i+1).some(b=>a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom))
@@ -170,7 +234,7 @@ test('320 和 390 像素宽下地图和差额卡不溢出，标签不相交，�
 
 test('网格状态按原始比例分档，边界按名称配对，无数据和异常值不会填成零',async t=>{
   const page=await launch(t,1440,900)
-  await page.locator('.leader-quick-nav [data-page="grid"]').click()
+  await page.getByRole('button',{name:'网格进度',exact:true}).click()
   // Replace only the in-memory history of this isolated browser page.
   await page.evaluate(()=>{
     const m=window.LEADER_DATA.history['2026-11'].metrics.signing
