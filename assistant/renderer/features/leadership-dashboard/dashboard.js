@@ -43,8 +43,9 @@
     const monthOptions=[[data().currentMonth,'2026 年 12 月'],[data().previousMonth,'2026 年 11 月']]
     const metricOptions=[['all','全部指标'],...data().metrics.map(m=>[m.id,m.name])]
     const statusOptions=[['normal','正常数据'],['loading','加载中'],['empty','无数据'],['error','数据异常'],['incomplete','口径待确认']]
-    return `<header class="leader-topbar">${mapMode?gridMap.back():''}<div class="leader-topbar-actions">
+    return `<header class="leader-topbar"><div class="leader-topbar-actions">
       <nav class="leader-quick-nav" aria-label="领导端页面导航"><button type="button" data-action="page" data-page="overview" class="${state.page==='overview'?'active':''}">经营总览</button><button type="button" data-action="page" data-page="grid" class="${state.page==='grid'?'active':''}">网格进度</button><button type="button" data-action="page" data-page="projects" class="${state.page==='projects'?'active':''}">项目明细</button><button type="button" data-action="page" data-page="focus" class="${state.page==='focus'?'active':''}">待我关注</button></nav>
+      ${mapMode?gridMap.back():''}
       ${mapMode?'':select('month',monthOptions,state.month)}
       ${state.page==='overview'?select('metric-filter',metricOptions,state.metricFilter):''}
       <label class="leader-demo-state">演示状态${select('demo-state',statusOptions,state.demoState)}</label>

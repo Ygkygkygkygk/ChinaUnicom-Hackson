@@ -21,6 +21,18 @@ async function launch(t,width,height){
 const screenshot=(page,name)=>page.screenshot({animations:'disabled',path:`output/联宝领导端/验收/${name}.png`})
 const heading=(page,name)=>page.getByRole('heading',{name,exact:true})
 
+test('从经营总览点击网格进度后，顶部导航仍与原位置左对齐',async t=>{
+  const page=await launch(t,1440,900)
+  const nav=page.getByRole('navigation',{name:'领导端页面导航'})
+  const overview=await nav.boundingBox()
+
+  await nav.getByRole('button',{name:'网格进度',exact:true}).click()
+  await page.getByRole('button',{name:'返回经营总览',exact:true}).waitFor()
+  const grid=await nav.boundingBox()
+
+  assert.ok(Math.abs(grid.x-overview.x)<1,`导航左边距从 ${overview.x}px 变为 ${grid.x}px`)
+})
+
 test('1440 × 900 从经营总览进入网格地图、列表和项目明细',async t=>{
   fs.mkdirSync('output/联宝领导端/验收',{recursive:true})
   const page=await launch(t,1440,900)

@@ -2,8 +2,9 @@
 html:has(.map-page),body:has(.map-page){min-width:0}
 .map-page{--ink:#182638;--muted:#667385;--line:#e1e6ed;background:#f4f6f9;color:var(--ink);font-variant-numeric:tabular-nums}
 .map-page [hidden]{display:none!important}
-.map-page .leader-main{padding:22px clamp(20px,3vw,56px) 24px}
+.map-page .leader-main{padding-block:22px 24px}
 .map-page .leader-topbar{margin-bottom:20px}
+.map-page .leader-topbar-actions{justify-content:flex-start}
 .map-date,.map-page .leader-view-tabs button,.map-top,.map-top h2,.leader-legend,.leader-legend button,.map-layers,.map-foot,.leader-map-region em{display:flex;align-items:center}
 .map-back{display:flex;align-items:center;gap:8px;height:34px;font-size:14px;color:var(--muted)}
 .map-back:hover{color:var(--red)}
@@ -127,13 +128,13 @@ html:has(.map-page),body:has(.map-page){min-width:0}
   .map-page .leader-topbar{gap:10px;margin-bottom:10px}
   .map-page .leader-topbar-actions{display:contents}
   .map-page .leader-demo-state{margin-left:auto;font-size:0;gap:0}
-  .map-page .leader-demo-state .leader-select{font-size:12px;min-width:0;width:95px;height:32px;padding:0 5px}
+  .map-page .leader-demo-state .leader-select{font-size:12px;min-width:0;width:95px;height:32px;padding:0 24px 0 5px}
   .map-page .leader-quick-nav{width:100%;order:3;justify-content:space-around}
   .map-page .leader-quick-nav button{flex:1;padding:0 5px}
   .map-page .leader-avatar,.map-date{display:none}
   .map-page .leader-toolbar{gap:6px;margin-bottom:10px}
   .map-page .leader-filter-group{gap:5px;flex-wrap:nowrap}
-  .map-page .leader-toolbar .leader-select{min-width:0;padding:0 6px;font-size:12px;height:34px}
+  .map-page .leader-toolbar .leader-select{min-width:0;padding:0 26px 0 6px;font-size:12px;height:34px}
   .map-page .leader-view-tabs{gap:0}
   .map-page .leader-view-tabs button{padding:6px 8px;font-size:12px;white-space:nowrap;line-height:1.4}
   .map-page .leader-view-tabs svg{display:none}
@@ -186,7 +187,7 @@ html:has(.map-page),body:has(.map-page){min-width:0}
 @media(max-width:370px){
   .map-page .leader-main{padding:8px}
   .map-page .leader-view-tabs button{padding:7px 5px;font-size:11px}
-  .map-page .leader-toolbar .leader-select{padding:0 2px;font-size:11px}
+  .map-page .leader-toolbar .leader-select{padding:0 22px 0 2px;font-size:11px}
   .leader-legend button{padding:0 2px}
   .map-foot{flex-direction:column;gap:0;padding:4px}
   .map-cards span{gap:2px}
@@ -220,5 +221,6 @@ html:has(.map-page),body:has(.map-page){min-width:0}
   .leader-list-card .leader-btn{padding:0 6px}
   .leader-main:has(.leader-list-card) .leader-quick-nav button{padding:0 6px}
   .leader-main:has(.leader-list-card) .leader-avatar{display:none}
-  .leader-main:has(.leader-list-card) .leader-select{min-width:0;padding:0 6px}
+  .leader-main:has(.leader-list-card) .leader-select{min-width:0;padding:0 26px 0 6px}
+  .leader-main:has(.leader-list-card) .leader-topbar .leader-select{padding-right:24px}
 }
