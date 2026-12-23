@@ -11,14 +11,21 @@ const read=relative=>fs.readFileSync(path.join(relative.startsWith('shared/')?as
 const logo=fs.readFileSync(path.join(rendererRoot,'entrypoints/h5/linbao-logo.svg'),'utf8').trim()
 const sourceOrder=[
   'shared/catalog/prices.js',
+  'shared/catalog/matching.js',
+  'shared/customers/filters.js',
+  'shared/customers/recommendations.js',
   'features/product-catalog/catalog.js',
   'features/assets/assets.js',
   'features/conversation/chat.js',
+  'client/customer-sync.js',
   'client/app.js',
 ]
 
+const readProducts=()=>new Function(read('features/product-catalog/catalog.js')+'\nreturn products')()
+
 function build(){
-  const code=sourceOrder.map(read).join('\n')
+  const seed=JSON.stringify(JSON.parse(read('shared/customers/seed.json'))).replace(/</g,'\\u003c')
+  const code=['const customerSeed='+seed,...sourceOrder.map(read)].join('\n')
   new Function(code)
   const shell=read('entrypoints/h5/shell.html')
   const style=read('entrypoints/h5/style.css')
@@ -26,13 +33,15 @@ function build(){
   fs.mkdirSync(outputRoot,{recursive:true})
   fs.writeFileSync(path.join(outputRoot,'客户经理助手.html'),html)
   fs.writeFileSync(path.join(projectRoot,'index.html'),html)
-  const products=new Function(read('features/product-catalog/catalog.js')+'\nreturn products')()
+  const products=readProducts()
   const catalog='module.exports='+JSON.stringify(products,null,2)+'\n'
   fs.writeFileSync(path.join(sharedCatalogRoot,'catalog.cjs'),catalog)
   fs.writeFileSync(path.join(outputRoot,'catalog.cjs'),catalog)
   fs.copyFileSync(path.join(projectRoot,'assistant/host/server.cjs'),path.join(outputRoot,'server.cjs'))
+  fs.copyFileSync(path.join(assistantRoot,'host/customers.cjs'),path.join(outputRoot,'customers.cjs'))
+  fs.copyFileSync(path.join(assistantRoot,'shared/customers/seed.json'),path.join(outputRoot,'customers-seed.json'))
   return {htmlBytes:Buffer.byteLength(html),sourceOrder}
 }
 
 if(require.main===module)console.log(JSON.stringify(build()))
-module.exports={build}
+module.exports={build,readProducts}

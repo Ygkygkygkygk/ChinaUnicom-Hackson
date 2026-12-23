@@ -34,6 +34,7 @@ const storageKey='unicom.assistant.v2'
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,9)
 function emptyThread(){return {id:uid(),turns:[],input:'',mode:'',hint:null,reference:null,referenceCleared:false}}
 let db,tab='chat',detail='',modal='',beforeModal=null
+const customerView={query:'',filters:{region:'',manager:''}}
 try{db=JSON.parse(localStorage.getItem(storageKey))}catch{}
 if(!db)db={threads:[emptyThread()],customers:[],projects:[],inbox:[],current:0}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(db))}catch{toast('浏览器无法保存，当前记录仅在本页有效')}}
@@ -94,11 +95,17 @@ function render(scroll='start'){
  else if(scroll==='keep')feed.scrollTop=old
  else feed.scrollTop=0
  save()
+ if(sharedCustomers&&db.customerChanges&&Object.keys(db.customerChanges).length)syncCustomers()
 }
 function grow(){message.style.height='auto';message.style.height=message.scrollHeight+'px'}
 $('#more').innerHTML=icon('plus',23);$('#send').innerHTML=icon('arrow',22)
 feed.addEventListener('input',e=>{if(e.target.id==='extra'&&last()?.state==='ask'){last().extra=e.target.value;save()}})
 document.addEventListener('input',e=>{
+ if(e.target.id==='filter'){
+  if(tab==='people')customerView.query=e.target.value
+  $('#entries').innerHTML=assetList(e.target.value)
+  return
+ }
  if(e.target.id!=='product-filter')return
  catalogQuery=e.target.value
  const entries=$('#product-entries')
@@ -106,13 +113,19 @@ document.addEventListener('input',e=>{
  const count=$('#product-count')
  if(count)count.textContent=list.filter(p=>(!catalogGroup||p.group===catalogGroup)&&(!catalogQuery||simple([p.name,p.group,p.reason,p.detail,p.limit,p.check,...p.words].join(' ')).includes(simple(catalogQuery)))).length+' 项产品与解决方案'
 })
+feed.addEventListener('change',e=>{
+ const key=e.target.dataset.customerFilter
+ if(tab!=='people'||!key)return
+ customerView.filters[key]=e.target.value
+ $('#entries').innerHTML=assetList(customerView.query)
+})
 message.oninput=()=>{thread().input=message.value;grow();save()}
 message.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.shiftKey&&e.keyCode!==229){e.preventDefault();$('#entry').requestSubmit()}}
 $('#entry').onsubmit=e=>{e.preventDefault();if(message.value.trim())sendText(message.value.trim());else message.focus()}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b||b.disabled)return
  const {act,v=''}=b.dataset
- if(act==='tab'){tab=v;detail='';render(tab==='chat'?'end':'start');return}
+ if(act==='tab'){tab=v;detail='';render(tab==='chat'?'end':'start');if(tab==='people')syncCustomers();return}
  if(act==='close')return hide()
  if(act==='unset'){
    const h=thread()
@@ -123,5 +136,6 @@ document.addEventListener('click',e=>{
  handleAssets(act,v,b)
 })
 seed()
+startCustomerSync()
 for(const h of db.threads)for(const t of h.turns)if(t.state==='loading')t.state='retry'
 render('end')

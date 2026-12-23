@@ -4,7 +4,10 @@
   "base": "http://127.0.0.1:4186",
   "endpoints": {
     "status": {"method":"GET","path":"/api/status","response":{"app":"string","model":"string"}},
-    "analyze": {"method":"POST","path":"/api/analyze","request":{"input":"string"},"response":{"ids":"string[]","need":"string?","pain":"string?","gap":"string?","answer":"string?","industry":"string?","next":"string?","time":"string?"}}
+    "analyze": {"method":"POST","path":"/api/analyze","request":{"input":"string"},"response":{"ids":"string[]","need":"string?","pain":"string?","gap":"string?","answer":"string?","industry":"string?","next":"string?","time":"string?"}},
+    "customers": {"method":"GET","path":"/api/customers","response":{"customers":"Customer[]"},"leaderProxy":true},
+    "saveCustomer": {"method":"POST","path":"/api/customers","request":"Customer","response":{"customer":"Customer"}}
   },
+  "types": {"Customer":{"id":"string","at":"number","name":"string","region":"string?","manager":"string?","industry":"string?","person":"string?","role":"string?","phone":"string?","pain":"string?","need":"string?","budget":"string?","time":"string?","next":"string?","tags":"string?","services":"string?","summary":"string?","notes":"{at:number,text:string}[]?"}},
   "boundary": {"renderer":"只能通过同源 HTTP 请求访问","host":"密钥只在本机服务端读取"}
 }

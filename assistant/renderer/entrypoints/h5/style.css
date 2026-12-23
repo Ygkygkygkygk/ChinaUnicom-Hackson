@@ -147,6 +147,9 @@ summary{cursor:pointer;font-size:14px;padding:10px 0}
 .field{display:block;width:100%;border-radius:12px;border:1px solid #dedee4;background:white;color:var(--ink);padding:10px 12px;line-height:1.5;font-size:16px;max-width:100%}
 textarea.field{min-height:78px;resize:vertical}
 .field:focus{border-color:#b2b3bc;outline:2px solid #ececef}
+.customer-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.customer-filters .field{font-size:14px;padding:8px 9px}
+.customer-recommendation>strong{display:block;color:var(--red);margin-top:7px}
 input[type=checkbox]{appearance:auto;flex:none;width:19px;height:19px;accent-color:var(--red)}
 .records label{cursor:pointer;font-size:14px}
 .records small{margin:0 0 7px}

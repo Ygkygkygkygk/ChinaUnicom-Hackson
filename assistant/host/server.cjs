@@ -9,6 +9,8 @@ const roots=[
 const root=roots.find(dir=>fs.existsSync(path.join(dir,'客户经理助手.html')))||roots[0]
 const port=Number(process.env.PORT||4186)
 const addr='127.0.0.1:'+port
+const seedPath=fs.existsSync(path.join(__dirname,'customers-seed.json'))?'./customers-seed.json':'../shared/customers/seed.json'
+const customers=require('./customers.cjs')(process.env.ASSISTANT_CUSTOMERS_FILE||path.join(root,'..','.linbao-local','customers.json'),require(seedPath))
 function loadKey(){
  if(process.env.ASSISTANT_OFFLINE==='1')return ''
  if(process.env.DEEPSEEK_API_KEY)return process.env.DEEPSEEK_API_KEY
@@ -63,6 +65,11 @@ const server=http.createServer(async(req,res)=>{
   return send(200,html.replace('data-model="local"',key?'data-model="deepseek"':'data-model="local"'))
  }
  if(req.method==='GET'&&pathname==='/api/status')return send(200,{app:'unicom-assistant',model:key?'deepseek-flash':'offline'})
+ if(pathname==='/api/customers'){
+  if(req.headers['sec-fetch-site']==='cross-site')return send(403,{error:'origin'})
+  if(req.method==='POST'&&(req.headers.origin!=='http://'+host||req.headers['x-assistant']!=='h5'||!req.headers['content-type']?.startsWith('application/json')))return send(403,{error:'origin'})
+  return customers(req,send)
+ }
  if(req.method!=='POST'||pathname!=='/api/analyze')return send(404,{error:'missing'})
  if(req.headers.origin!=='http://'+host||req.headers['x-assistant']!=='h5'||!req.headers['content-type']?.startsWith('application/json'))return send(403,{error:'origin'})
  if(!key)return send(503,{error:'offline'})

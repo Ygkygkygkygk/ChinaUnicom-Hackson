@@ -1,0 +1,20 @@
+[
+  {"id":"street","name":"巩义市某街道办","person":"陈主任","industry":"政府机构","role":"办公室主任","tags":"政务通信、远程监控","need":"让居民更容易识别政务来电","region":"巩义市","manager":"陈川"},
+  {"id":"factory","name":"巩义某机械制造公司","person":"王经理","industry":"制造业","role":"信息部经理","need":"两处厂区的内网需要互联","tags":"多厂区、网络改造","services":"互联网专线","next":"确认两个厂区的接入地址","region":"巩义市","manager":"梁津玮"},
+  {"id":"school","name":"巩义市某中学","person":"李老师","industry":"教育","role":"总务处老师","need":"教学楼和宿舍需要烟雾告警","tags":"校园、消防","next":"实地核对设备安装点位","region":"巩义市","manager":"夏宁"},
+  {"id":"retail","name":"郑州某连锁商贸公司","person":"赵经理","industry":"零售","role":"运营经理","need":"门店人员日常调度","tags":"多门店、人员调度","services":"雁飞对讲机","region":"金水区","manager":"夏宁"},
+  {"id":"demo-qihe","name":"启禾智造设备公司","person":"许工","industry":"制造业","role":"信息化主管","need":"巩义生产车间与新郑仓库需要内网互联，供两地共用仓储系统。","tags":"双厂区、内网互联","services":"互联网专线","region":"巩义市","manager":"梁津玮"},
+  {"id":"demo-chengyu","name":"澄屿仓配中心","person":"唐经理","industry":"仓储物流","role":"仓储负责人","need":"新增卸货区没有固定宽带，需要安装摄像头远程查看卸货情况。","tags":"无网监控、装卸区","region":"经开区","manager":"陈川"},
+  {"id":"demo-songjian","name":"松间青创园运营中心","person":"曾主管","industry":"园区运营","role":"招商主管","need":"共享办公室无线覆盖不均，希望为两栋楼重新做办公组网。","tags":"办公组网、无线覆盖","region":"高新区","manager":"陈川"},
+  {"id":"demo-qinglan","name":"青岚社区服务站","person":"沈主任","industry":"公共服务","role":"站点主任","need":"居民常拒接陌生号，希望通知电话能显示单位身份。","tags":"政务来电、居民通知","region":"中原区","manager":"夏宁"},
+  {"id":"demo-hengqiao","name":"恒桥运输调度中心","person":"顾经理","industry":"交通运输","role":"车队主管","need":"需要查看运输车辆的位置和轨迹，辅助夜间车队调度。","tags":"车辆定位、外勤调度","services":"雁飞对讲机","region":"新郑市","manager":"梁津玮"},
+  {"id":"demo-yunjin","name":"云锦托育服务中心","person":"曹老师","industry":"教育","role":"园务负责人","need":"活动区和午休区希望增加联网烟感，火警时通知值班老师。","tags":"消防、烟感","region":"金水区","manager":"陈川"},
+  {"id":"demo-jinhe","name":"津禾商贸配送公司","person":"段经理","industry":"批发零售","role":"门店运营经理","need":"计划把总部和四家门店接入同一内网，统一用库存系统。","tags":"门店互联、内网互联","services":"数字惠企","region":"二七区","manager":"夏宁"},
+  {"id":"demo-lanyuan","name":"岚远建设工程项目部","person":"吕工","industry":"建筑业","role":"施工主管","need":"工地办公区无法布线，项目部需要十几台电脑临时上网。","tags":"工地办公、临时上网","region":"中原区","manager":"梁津玮"},
+  {"id":"demo-xingchuan","name":"星川软件服务公司","person":"罗工","industry":"信息技术","role":"运维主管","need":"准备将本地系统迁到两处云资源，希望总部和云节点互通。","tags":"上云、云节点","region":"郑东新区","manager":"陈川"},
+  {"id":"demo-heyan","name":"和砚健康管理中心","person":"冯主任","industry":"医疗健康","role":"运营主任","need":"咨询回访需要通话留痕，方便复盘服务和核对投诉记录。","tags":"回访、通话留痕","region":"郑东新区","manager":"夏宁"},
+  {"id":"demo-qianyan","name":"千岩展务服务公司","person":"孙经理","industry":"会展服务","role":"现场经理","need":"外地展会要经常驻场，工作人员需要便携网络给少量设备共享。","tags":"短期驻场、移动办公","region":"高新区","manager":"夏宁"},
+  {"id":"demo-qingpu","name":"晴浦物业服务中心","person":"孟主管","industry":"物业服务","role":"现场主管","need":"夜间物业巡逻希望用对讲机群呼，方便三班人员联络。","tags":"群呼、物业巡逻","region":"二七区","manager":"陈川"},
+  {"id":"demo-yuequan","name":"月泉食品加工公司","person":"郝工","industry":"食品加工","role":"设备主管","need":"订单平台需要固定公网地址和独享带宽，便于合作方稳定访问。","tags":"固定公网、独享带宽","region":"经开区","manager":"梁津玮"},
+  {"id":"demo-songyu","name":"松语文创办公中心","person":"任经理","industry":"文化创意","role":"行政经理","need":"新团队要统一办卡，按员工套餐配置流量和通话分钟。","tags":"统一办卡、员工套餐","region":"金水区","manager":"梁津玮"}
+]

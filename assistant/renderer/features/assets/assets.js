@@ -1,18 +1,23 @@
 const stages=['初步接触','需求确认','方案推荐','报价/商务','合同签署','交付实施','已完成','暂停','失败']
-const customerFields={name:'单位名称',industry:'行业',person:'联系人',role:'职位',phone:'联系电话',pain:'客户痛点',need:'需求摘要',budget:'预算范围',time:'计划时间',next:'下一步动作',tags:'标签',services:'已办业务'}
+const customerFields={name:'单位名称',industry:'行业',region:'地区',manager:'责任客户经理',person:'联系人',role:'职位',phone:'联系电话',pain:'客户痛点',need:'需求摘要',budget:'预算范围',time:'计划时间',next:'下一步动作',tags:'标签',services:'已办业务'}
 const cust=id=>db.customers.find(c=>c.id===id),proj=id=>db.projects.find(p=>p.id===id)
 const projectsOf=id=>db.projects.filter(p=>p.cid===id).sort((a,b)=>b.at-a.at)
 const findTurn=id=>thread().turns.find(t=>t.id===id)
 const stamp=ts=>new Date(ts).toLocaleString('zh-CN',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false})
 function seed(){
- if(db.initialized)return
  const now=Date.now()
- db.customers=[
-  {id:'street',name:'巩义市某街道办',person:'陈主任',industry:'政府机构',role:'办公室主任',tags:'政务通信、远程监控',need:'让居民更容易识别政务来电',at:now-3600000},
-  {id:'factory',name:'巩义某机械制造公司',person:'王经理',industry:'制造业',role:'信息部经理',need:'两处厂区的内网需要互联',tags:'多厂区、网络改造',services:'互联网专线',next:'确认两个厂区的接入地址',at:now-86400000},
-  {id:'school',name:'巩义市某中学',person:'李老师',industry:'教育',role:'总务处老师',need:'教学楼和宿舍需要烟雾告警',tags:'校园、消防',next:'实地核对设备安装点位',at:now-172800000},
-  {id:'retail',name:'郑州某连锁商贸公司',person:'赵经理',industry:'零售',role:'运营经理',need:'门店人员日常调度',tags:'多门店、人员调度',services:'雁飞对讲机',at:now-259200000}
- ]
+ const defaults=customerSeed.map((customer,i)=>({...customer,at:now-(i?i*86400000:3600000)}))
+ if(db.initialized){
+  if(!sharedCustomers){
+   for(const sample of defaults){
+    const saved=cust(sample.id)
+    if(saved){saved.region??=sample.region;saved.manager??=sample.manager}
+    else db.customers.push(sample)
+   }
+  }
+  return
+ }
+ db.customers=defaults
  db.projects=[
   {id:'p1',cid:'street',name:'政务通信与远程监控',stage:1,progress:'初步了解政务来电和现场巡查需求。'},
   {id:'p2',cid:'factory',name:'双厂区网络互联',stage:3,progress:'已发送两地互联的参考报价，等待客户反馈。'},
@@ -96,8 +101,9 @@ function mergeRecord(d,now){
     c[k]=k==='tags'?combine(c[k],d.c[k]):d.c[k]
    }
  }
- c.at=now;c.summary=d.summary
+ c.at=Math.max(now,c.at+1);c.summary=d.summary
  c.notes=[{at:now,text:d.summary},...(c.notes||[])].slice(0,30)
+ markCustomerChanged(c)
  if(p&&d.focus!=='client'){
    p.history=[{at:p.at,progress:p.progress,stage:p.stage},...(p.history||[])]
    p.stage=d.p.stage;p.progress=d.p.progress;p.at=now
@@ -115,34 +121,44 @@ function assetsHTML(){
  const client=tab==='people',item=client?cust(detail):proj(detail)
  if(item)return client?customerHTML(item):projectHTML(item)
  const name=client?'客户':'项目'
- return `<div class="row"><label class="search grow">${icon('search',18)}<input id="filter" type="search" aria-label="搜索${name}" placeholder="${client?'搜索客户名称、单位或标签':'搜索项目、单位或进展'}"></label>${button('create',icon('plus',20),'circle',tab,'新建'+name)}</div>
+ const query=client?customerView.query:''
+ return `<div class="row"><label class="search grow">${icon('search',18)}<input id="filter" type="search" aria-label="搜索${name}" placeholder="${client?'搜索客户名称、单位或标签':'搜索项目、单位或进展'}" value="${esc(query)}"></label>${button('create',icon('plus',20),'circle',tab,'新建'+name)}</div>
+ ${client?`<div class="customer-filters space">${Object.entries(customerFilterFields).map(([key,{label}])=>`<select class="field" data-customer-filter="${key}" aria-label="${label}">${options(customerFilterOptions(db.customers,key,customerView.filters[key]),customerView.filters[key])}</select>`).join('')}</div>`:''}
  <div class="spread space"><small id="count"></small>${button('inbox',icon('store',16)+' 未归档 '+db.inbox.length,'flat '+(db.inbox.length?'red':'sub'))}</div>
- <div id="entries" class="stack">${assetList('')}</div>`
+ <div id="entries" class="stack">${assetList(query)}</div>`
 }
 function assetList(query){
  const client=tab==='people',data=client?db.customers:db.projects
- const filtered=data.filter(x=>simple(client?[x.name,x.person,x.tags,x.industry,x.phone].join(' '):[x.name,cust(x.cid)?.name,x.progress,stages[x.stage]].join(' ')).includes(simple(query))).sort((a,b)=>b.at-a.at)
+ const search=simple(query)
+ const filtered=data.filter(x=>client
+  ? matchesCustomerFilters(x,customerView.filters)&&simple([x.name,x.person,x.tags,x.industry,x.phone,x.region,x.manager].join(' ')).includes(search)
+  : simple([x.name,cust(x.cid)?.name,x.progress,stages[x.stage]].join(' ')).includes(search)).sort((a,b)=>b.at-a.at)
  queueMicrotask(()=>{if($('#count'))$('#count').textContent=filtered.length+' '+(client?'位客户':'个项目')})
  if(!filtered.length)return '<p class="notice space">没有找到匹配项</p>'
  return filtered.map(x=>{
   if(!client)return projectTile(x)
   const p=projectsOf(x.id)[0]
-  return button('viewC',`<span class="avatar">${esc((x.person||x.name)[0])}</span><span class="grow"><strong>${esc(x.person||x.name)}</strong><small>${esc(x.person?x.name:(x.industry||'待补充联系人'))}</small></span>${p?badge(p.stage):'<small>暂无项目</small>'}${icon('chev',15)}`,'tile row contact',x.id)
+  const assignment=[x.region,x.manager].filter(Boolean).join(' · ')
+  return button('viewC',`<span class="avatar">${esc((x.person||x.name)[0])}</span><span class="grow"><strong>${esc(x.person||x.name)}</strong><small>${esc(x.person?x.name:(x.industry||'待补充联系人'))}</small>${assignment?`<small>${esc(assignment)}</small>`:''}</span>${p?badge(p.stage):'<small>暂无项目</small>'}${icon('chev',15)}`,'tile row contact',x.id)
  }).join('')
 }
-document.addEventListener('input',e=>{if(e.target.id==='filter')$('#entries').innerHTML=assetList(e.target.value)})
 function badge(i){return `<span class="tag ${i<6?'active':''}">${stages[i]}</span>`}
 function projectTile(p){return button('viewP',`<span class="spread"><strong>${esc(p.name)}</strong>${badge(p.stage)}</span><small>${esc(cust(p.cid).name)}</small><span class="clip">${esc(p.progress)}</span>`,'tile',p.id)}
 function topItem(x,sub){
  return `<div class="row"><div class="grow"><h2>${esc(x.name)}</h2><small>${esc(sub)}</small></div>${button('edit',icon('edit',17)+' 编辑','flat red',x.id)}</div>`
 }
 function customerHTML(c){
+ const recommended=recommendCustomerService(c,list)
  return `<div class="stack">
   <section class="panel focus">${topItem(c,[c.person,c.role,c.industry].filter(Boolean).join(' · '))}
    <div class="row wrap space">${tokens(c.tags).map(x=>'<span class="tag">'+esc(x)+'</span>').join('')}</div>
   </section>
-  <section class="panel"><h3>基本资料</h3>${pairs([['联系电话',c.phone||'待补充'],['客户痛点',c.pain],['需求摘要',c.need||'待补充'],['预算范围',c.budget||'待确认'],['计划时间',c.time||'待确认']])}</section>
+  <section class="panel"><h3>基本资料</h3>${pairs([['地区',c.region||'未分配'],['责任客户经理',c.manager||'未分配'],['联系电话',c.phone||'待补充'],['客户痛点',c.pain],['需求摘要',c.need||'待补充'],['预算范围',c.budget||'待确认'],['计划时间',c.time||'待确认']])}</section>
   <section class="panel"><h3>已办业务</h3><p>${esc(c.services||'暂无已办业务')}</p></section>
+  <section class="panel customer-recommendation" aria-label="推荐后续服务"><h3>推荐后续服务</h3>
+   ${recommended.name?`<strong>${esc(recommended.name)}</strong>`:''}
+   ${pairs([['推荐理由',recommended.reason],['下一步建议',recommended.next]])}
+  </section>
   <div class="spread"><h3>关联项目</h3>${button('create','＋ 新建项目','flat red','folder')}</div>
   ${projectsOf(c.id).map(projectTile).join('')||'<small>暂无关联项目</small>'}
   <div class="ask"><b>最近对话摘要</b><p>${esc(c.summary||'暂无对话记录')}</p><small>${stamp(c.at)} 更新</small></div>
@@ -256,7 +272,7 @@ function startThread(){
 }
 function historySheet(){
  const items=db.threads.map((h,i)=>h.turns.length||h.input?button('resume',`<span class="clip">${esc(h.turns[0]?.text||h.input)}</span><small>${h.turns.length?stamp(h.turns.at(-1).ts):'草稿'} · ${h.turns.length} 条消息</small>`,'tile',i):'').join('')
- show('历史对话',`${hasModel()?`<div class="notice space"><div class="spread"><b>${db.offline?'仅本地匹配':'DeepSeek 辅助分析'}</b>${button('toggle',db.offline?'启用模型':'切至本地','flat red')}</div><small>启用时会将经过遮盖处理的当前需求和追问上下文发往 DeepSeek。请使用脱敏信息。</small></div>`:'<div class="notice space">本地资料模式<small>对话与档案仅保存在当前浏览器。</small></div>'}<div class="row space">${button('new',icon('plus',16)+' 新对话','btn grow')}${button('catalog',icon('grid',16)+' 产品分类','btn grow')}</div><div class="stack space">${items||'<small>还没有历史对话</small>'}</div>`,'history')
+ show('历史对话',`${hasModel()?`<div class="notice space"><div class="spread"><b>${db.offline?'仅本地匹配':'DeepSeek 辅助分析'}</b>${button('toggle',db.offline?'启用模型':'切至本地','flat red')}</div><small>启用时会将经过遮盖处理的当前需求和追问上下文发往 DeepSeek。请使用脱敏信息。</small></div>`:`<div class="notice space">本地资料模式<small>${sharedCustomers?'客户档案由本机服务共享，对话保存在当前浏览器。':'对话与档案仅保存在当前浏览器。'}</small></div>`}<div class="row space">${button('new',icon('plus',16)+' 新对话','btn grow')}${button('catalog',icon('grid',16)+' 产品分类','btn grow')}</div><div class="stack space">${items||'<small>还没有历史对话</small>'}</div>`,'history')
 }
 function handleForms(act,v){
  if(act==='retry')return finishTurn(findTurn(v))
@@ -289,7 +305,7 @@ function inputField(k,label,value='',area=false,locked=false){
  return field(label,k,area?`<textarea ${attrs}>${esc(value)}</textarea>`:`<input ${attrs} value="${esc(value)}" ${k==='phone'?'type="tel"':''}>`)
 }
 function cFields(c,draft=false){
- return Object.entries(customerFields).filter(([k])=>!draft||!['services','name'].includes(k)).map(([k,label])=>inputField(k,label,c[k],['pain','need','next','services'].includes(k))).join('')
+ return Object.entries(customerFields).filter(([k])=>!draft||!['services','name','region','manager'].includes(k)).map(([k,label])=>inputField(k,label,c[k],['pain','need','next','services'].includes(k))).join('')
 }
 function pFields(p,draft=false){
  return (draft?'':inputField('pname','项目名称',p.name)+select('客户','cid',db.customers,p.cid,'选择客户'))+
@@ -312,7 +328,10 @@ function editAction(act,v){
    const p=proj(detail)
    if(p.stage!==+v){
     p.history=[{at:p.at,stage:p.stage,progress:p.progress},...(p.history||[])]
-    p.stage=+v;p.at=cust(p.cid).at=Date.now()
+   p.stage=+v
+   const c=cust(p.cid)
+   p.at=c.at=Math.max(Date.now(),c.at+1)
+   markCustomerChanged(c)
    }
    hide();render();return
  }
@@ -333,13 +352,14 @@ function editAction(act,v){
  if(act!=='create'&&act!=='edit')return
  const creating=act==='create',client=(creating?v:tab)==='people'
  if(client){
-   const old=creating?null:cust(v)
-   return form(creating?'新建客户':'编辑客户',cFields(old||{}),'保存客户',fields=>{
+   return form(creating?'新建客户':'编辑客户',cFields(creating?{}:cust(v)),'保存客户',fields=>{
+    const old=creating?null:cust(v)
     if(!fields.name)return toast('请填写单位名称')
     if(db.customers.some(c=>c.name===fields.name&&c.id!==old?.id))return toast('该单位已存在，请直接编辑')
     const c=old||{id:uid()}
-    Object.assign(c,fields,{at:Date.now()})
+    Object.assign(c,fields,{at:Math.max(Date.now(),(c.at||0)+1)})
     if(!old)db.customers.unshift(c)
+    markCustomerChanged(c)
     hide();goDetail('people',c.id)
    })
  }
@@ -351,7 +371,9 @@ function editAction(act,v){
    if(old&&(p.progress!==fields.progress||p.stage!==+fields.phase))p.history=[{at:p.at,stage:p.stage,progress:p.progress},...(p.history||[])]
    Object.assign(p,{name:fields.pname,progress:fields.progress||'暂无进展',stage:+fields.phase,cid:fields.cid,at:Date.now()})
    if(!old)db.projects.unshift(p)
-   cust(p.cid).at=p.at
+   const c=cust(p.cid)
+   c.at=Math.max(p.at,c.at+1)
+   markCustomerChanged(c)
    hide();goDetail('folder',p.id)
  })
 }

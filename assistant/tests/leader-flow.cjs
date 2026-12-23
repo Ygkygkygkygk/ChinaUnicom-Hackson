@@ -35,10 +35,10 @@ test('侧栏在经营总览上方显示联宝图标和名称',async t=>{
   assert.ok(Math.max(logoBox.y+logoBox.height,nameBox.y+nameBox.height)<=overview.y)
 })
 
-test('左侧只有四个一级入口，网格地图经经营总览进入',async t=>{
+test('客户数据位于周会简报下方，网格地图经经营总览进入',async t=>{
   const page=await launch(t,1440,900)
   const nav=page.getByRole('navigation',{name:'领导端页面导航'})
-  assert.deepEqual(await nav.getByRole('button').allTextContents(),['经营总览','重点项目','任务督办','周会简报'])
+  assert.deepEqual(await nav.getByRole('button').allTextContents(),['经营总览','重点项目','任务督办','周会简报','客户数据'])
   const side=await nav.boundingBox()
   const content=await page.getByRole('main').boundingBox()
   assert.ok(side.x+side.width<=content.x)
