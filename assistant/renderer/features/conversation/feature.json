@@ -1,0 +1,1 @@
+{"name":"conversation","entry":"chat.js","ownedBy":"conversation","imports":["shared/catalog","client"]}

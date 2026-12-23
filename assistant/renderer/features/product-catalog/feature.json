@@ -1,0 +1,1 @@
+{"name":"product-catalog","entry":"catalog.js","ownedBy":"product-catalog","imports":["shared/catalog","client"]}

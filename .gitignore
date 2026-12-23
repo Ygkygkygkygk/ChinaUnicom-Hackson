@@ -1,0 +1,20 @@
+# macOS and editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local credentials and machine-specific configuration
+.env
+.env.*
+!.env.example
+*.local
+
+# Generated H5 delivery files and local acceptance evidence
+/index.html
+/output/
+assistant/shared/catalog/catalog.cjs
+
+# Local source attachments and working materials
+/原始材料/
+/design/

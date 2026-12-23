@@ -1,0 +1,10 @@
+{
+  "name": "unicom-assistant-host",
+  "version": 1,
+  "base": "http://127.0.0.1:4186",
+  "endpoints": {
+    "status": {"method":"GET","path":"/api/status","response":{"app":"string","model":"string"}},
+    "analyze": {"method":"POST","path":"/api/analyze","request":{"input":"string"},"response":{"ids":"string[]","need":"string?","pain":"string?","gap":"string?","answer":"string?","industry":"string?","next":"string?","time":"string?"}}
+  },
+  "boundary": {"renderer":"只能通过同源 HTTP 请求访问","host":"密钥只在本机服务端读取"}
+}

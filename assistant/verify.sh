@@ -1,0 +1,15 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")/.."
+export NODE_PATH="${NODE_PATH:-$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules}"
+dest='output/客户经理助手-H5/验收'
+mkdir -p "$dest"
+node assistant/build.cjs
+node assistant/checks/architecture.cjs
+node --check assistant/server.cjs
+node --test assistant/tests/flow.cjs > "$dest/离线测试.txt" 2>&1 || { cat "$dest/离线测试.txt"; exit 1; }
+tail -n 8 "$dest/离线测试.txt"
+if [ "${1:-}" = '--online' ]; then
+ TEST_URL=http://127.0.0.1:4186/ node --test assistant/tests/flow.cjs > "$dest/本机服务测试.txt" 2>&1 || { cat "$dest/本机服务测试.txt"; exit 1; }
+ tail -n 8 "$dest/本机服务测试.txt"
+fi
