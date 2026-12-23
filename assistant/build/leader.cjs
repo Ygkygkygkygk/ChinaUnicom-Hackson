@@ -23,6 +23,7 @@ function build(){
   for(const file of ['maplibre-gl.js','maplibre-gl.css','LICENSE.txt']){
     fs.copyFileSync(path.join(maplibre,file),path.join(assets,file))
   }
+  fs.copyFileSync(path.join(projectRoot,'assistant/renderer/entrypoints/h5/linbao-logo.svg'),path.join(assets,'linbao-logo.svg'))
   fs.copyFileSync(path.join(projectRoot,'assistant/host/leader-server.cjs'),path.join(outputRoot,'server.cjs'))
   return {htmlBytes:Buffer.byteLength(html),output:outputRoot}
 }

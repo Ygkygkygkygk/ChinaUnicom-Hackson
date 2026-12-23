@@ -21,6 +21,20 @@ async function launch(t,width,height){
 const screenshot=(page,name)=>page.screenshot({animations:'disabled',path:`output/联宝领导端/验收/${name}.png`})
 const heading=(page,name)=>page.getByRole('heading',{name,exact:true})
 
+test('侧栏在经营总览上方显示联宝图标和名称',async t=>{
+  const page=await launch(t,1440,900)
+  const sidebar=page.getByRole('complementary')
+  const name=sidebar.getByText('联宝',{exact:true})
+  assert.equal(await name.count(),1)
+  const logo=sidebar.locator('img')
+  assert.ok(await logo.evaluate(image=>image.decode().then(()=>image.naturalWidth>0)))
+  const logoBox=await logo.boundingBox()
+  const nameBox=await name.boundingBox()
+  const overview=await sidebar.getByRole('button',{name:'经营总览'}).boundingBox()
+  assert.ok(logoBox.x+logoBox.width<=nameBox.x)
+  assert.ok(Math.max(logoBox.y+logoBox.height,nameBox.y+nameBox.height)<=overview.y)
+})
+
 test('左侧只有四个一级入口，网格地图经经营总览进入',async t=>{
   const page=await launch(t,1440,900)
   const nav=page.getByRole('navigation',{name:'领导端页面导航'})

@@ -49,7 +49,9 @@
   function renderSidebar(state){
     const current=primaryPages.some(([id])=>id===state.page)?state.page:'overview'
     const reviewCount=workbench.reviews(state.workbench).length
-    return `<aside class="leader-sidebar"><nav class="leader-primary-nav" aria-label="领导端页面导航">${primaryPages.map(([id,title,path])=>`
+    return `<aside class="leader-sidebar">
+      <div class="leader-brand"><img src="assets/linbao-logo.svg" alt="" width="34" height="34"><span>联宝</span></div>
+      <nav class="leader-primary-nav" aria-label="领导端页面导航">${primaryPages.map(([id,title,path])=>`
       <button type="button" aria-label="${title}" data-action="page" data-page="${id}" ${id==='tasks'&&reviewCount?`data-count="${reviewCount}"`:''} ${id===current?'aria-current="page"':''}><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg><span>${title}</span></button>`).join('')}</nav></aside>`
   }
   function renderHeader(state){

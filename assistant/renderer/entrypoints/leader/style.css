@@ -33,6 +33,17 @@
   background: var(--surface);
   border-right: 1px solid var(--line);
 }
+.leader-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 0 10px;
+  color: var(--ink);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
 .leader-primary-nav { display: grid; gap: 7px; }
 .leader-primary-nav button {
   display: flex;
@@ -60,6 +71,8 @@
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
+  .leader-brand { margin-bottom: 6px; padding: 0 4px; font-size: 18px; }
+  .leader-brand img { width: 28px; height: 28px; }
   .leader-primary-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
   .leader-primary-nav button { justify-content: center; min-height: 36px; padding: 0 3px; font-size: 13px; }
 }
