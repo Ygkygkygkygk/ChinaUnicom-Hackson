@@ -184,4 +184,4 @@ document.addEventListener('click',e=>{
 })
 seed()
 for(const h of db.threads)for(const t of h.turns)if(t.state==='loading')t.state='retry'
-render('end')
+render(thread().turns.length?'end':'start')

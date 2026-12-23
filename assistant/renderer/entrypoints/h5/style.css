@@ -25,7 +25,7 @@ small,.sub{font-size:13px;color:var(--muted);font-weight:400}
 .space{margin-top:16px}
 #phone{position:absolute;inset:0 auto auto 0;width:100vw;height:100vh;height:100dvh;background:white;overflow:hidden;isolation:isolate;overflow-wrap:anywhere}
 #surface{position:relative;z-index:1;height:100%;display:flex;flex-direction:column}
-#drawer-toggle{position:absolute;top:max(10px,calc(env(safe-area-inset-top) + 8px));left:13px;z-index:4;display:grid;place-items:center;width:42px;height:42px;border:1px solid #ececf0;border-radius:12px;background:rgba(255,255,255,.94);color:#202124;box-shadow:0 3px 14px rgba(32,33,36,.08);backdrop-filter:blur(8px)}
+#drawer-toggle{position:absolute;top:max(22px,calc(env(safe-area-inset-top) + 20px));left:13px;z-index:4;display:grid;place-items:center;width:42px;height:42px;border:1px solid #ececf0;border-radius:12px;background:rgba(255,255,255,.94);color:#202124;box-shadow:0 3px 14px rgba(32,33,36,.08);backdrop-filter:blur(8px)}
 #drawer-toggle:hover{background:#f6f6f8}
 #drawer-toggle svg{width:24px;height:24px;stroke-width:2}
 #topbar{display:flex;align-items:center;justify-content:space-between;flex:none;min-height:52px;padding:8px 16px 6px;background:#fff;border-bottom:1px solid #f0f0f2}
@@ -269,7 +269,7 @@ body{background:radial-gradient(ellipse at 50% 27%,#ffffff 0,#f5f7fb 52%,#edf1f8
 #tabs{background:rgba(255,255,255,.96);border-top:1px solid #e8ebf1;box-shadow:0 -8px 24px rgba(33,51,92,.035)}
 #tabs button{transition:color .2s,transform .16s,background .2s}
 #tabs button[aria-current]{color:var(--red)}
-.intro{padding-top:12px;animation:surface-in .28s ease-out both}
+.intro{padding-top:32px;animation:surface-in .28s ease-out both}
 .hi{color:#687284;gap:10px}
 .brand-logo{width:36px;height:36px}
 .brand-logo svg{width:36px;height:36px;filter:drop-shadow(0 5px 8px rgba(230,0,18,.14))}
