@@ -57,6 +57,11 @@ function productDetail(param){
  <div class="source">${p.page?'《巩义机构产业-产品梳理》 第 '+p.page+' 页':''}${p.page&&p.sheet?'<br>':''}${p.sheet?'《联网业务产品手册20261112》<br>'+esc(p.sheet):''}</div>
  <h3 class="caption">下一步</h3><p>${esc(p.check)}</p>${button('consult','在对话里问这款产品','btn full primary space',id)}`,'product')
 }
+function archiveActionLabel(t){
+ if(t?.mode==='project')return '整理成项目档案'
+ if(t?.mode==='client')return '整理成客户档案'
+ return '存入档案'
+}
 function catalog(filter=''){
  catalogGroup=filter;catalogQuery=''
  show('产品分类',productCatalogHTML(catalogQuery,catalogGroup),'catalog')
@@ -66,7 +71,7 @@ function result(t){
  <div class="stack">${t.ids.map(id=>productRow(id,t)).join('')}</div>
  ${t.ids.length?`<div class="notice space"><b>还需要确认</b><small>${esc(t.gap||'预算、设备数量、预计办理时间')}</small></div>`:'<p class="notice">现有资料还无法匹配。请补充使用场景，或先记录客户需求。</p>'}
  <div class="spread">${button('catalog',icon('grid',16)+' 产品分类','flat sub')}<small>${t.via||'联通产品库'} · 依据可追溯</small></div>
- <div class="actions">${button('draft','整理成待确认卡片','btn primary',t.id)}${button('mode','继续追问','btn','more')}</div>`
+ <div class="actions">${button('draft',archiveActionLabel(t),'btn primary',t.id)}${button('mode','继续追问','btn','more')}</div>`
 }
 function knowledgeTurn(t){
  const k=t.knowledge||{}

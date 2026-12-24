@@ -53,7 +53,7 @@ test('待确认不改档案，保存后客户和项目关联，刷新仍能查�
  const p=await launch(t)
  await p.getByText(/街道办想提升/).click()
  await btn(p,'政务身份展示与通知').click()
- await btn(p,'整理成待确认卡片').click({timeout:22500})
+ await btn(p,'存入档案').click({timeout:22500})
  await see(p,'确认并保存')
  await shot(p,'待确认')
  await btn(p,'项目').click()
