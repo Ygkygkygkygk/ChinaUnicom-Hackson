@@ -38,13 +38,15 @@
   const pill=(text,kind='neutral')=>`<span class="leader-pill ${kind}">${esc(text)}</span>`
   const select=(id,options,value,cls='leader-select')=>`<select id="${id}" class="${cls}" data-action="select" data-select="${id}" aria-label="${esc(id)}">${options.map(([v,l])=>`<option value="${esc(v)}" ${v===value?'selected':''}>${esc(l)}</option>`).join('')}</select>`
   const workbench=globalThis.createLeaderWorkbench({esc,select})
+  const customers=globalThis.createLeaderCustomers(esc,workbench)
   const sectionHead=(title,sub='')=>`<div class="leader-section-head"><div><h2>${esc(title)}</h2>${sub?`<p>${esc(sub)}</p>`:''}</div></div>`
   const onMap=state=>state.page==='grid'&&state.gridView==='map'
   const primaryPages=[
     ['overview','经营总览','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
     ['key-projects','重点项目','M8 6V4h8v2M3 7h18v13H3zM3 12q9 5 18 0m-9 0v2'],
     ['tasks','任务督办','m3 6 2 2 3-4m3 3h10M3 13l2 2 3-4m3 3h10M3 20l2 2 3-4m3 3h10'],
-    ['brief','周会简报','M3 4h18v12H3zM12 16v5m-5 0 5-5 5 5']
+    ['brief','周会简报','M3 4h18v12H3zM12 16v5m-5 0 5-5 5 5'],
+    ['customers','客户数据','M3 20v-1.5C3 15.7 5.5 14 9 14s6 1.7 6 4.5V20M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm7-7a3.5 3.5 0 0 1 0 7m2 3.5c2 .7 3 2 3 4V20']
   ]
   function renderSidebar(state){
     const current=primaryPages.some(([id])=>id===state.page)?state.page:'overview'
@@ -148,11 +150,14 @@
     return `<div class="leader-drawer-backdrop" data-action="close-drawer"><aside class="leader-drawer" role="dialog" aria-label="项目详情"><div class="leader-drawer-head"><div><span class="leader-eyebrow">${esc(project.grid)}</span><h2>${esc(project.name)}</h2></div><button type="button" class="leader-close" data-action="close-drawer">×</button></div><div class="leader-drawer-body"><div class="drawer-stats"><div><small>项目金额</small><b>${project.amount?`${fmt(project.amount)} 万元`:'—'}</b></div><div><small>当前阶段</small><b>${esc(project.stage)}</b></div><div><small>客户经理</small><b>${esc(project.manager)}</b></div><div><small>完成进度</small><b>${fmt(project.progress)}%</b></div></div><div class="drawer-progress"><div class="leader-progress large"><span style="width:${Math.min(100,project.progress)}%"></span></div></div><div class="drawer-block"><h3>下一步动作</h3><p>${esc(project.nextAction)}</p></div><div class="drawer-block"><h3>风险或阻塞</h3><p class="drawer-risk">${esc(project.risk)}</p></div><div class="drawer-block"><h3>最近跟进</h3><p>${esc(project.lastFollow||'暂无记录')}</p></div><div class="drawer-block"><h3>领导端任务</h3>${events.length?events.map(e=>`<div class="drawer-task"><b>${esc(e.action)}</b><small>${esc(e.priority)} · ${esc(e.due)} · ${esc(e.state)}</small></div>`).join(''):'<p>暂无单独交办</p>'}</div></div><div class="leader-drawer-foot"><button type="button" class="leader-btn" data-action="close-drawer">返回项目列表</button><button type="button" class="leader-btn primary" data-action="toast" data-message="已记录后续动作（演示）">记录后续动作</button></div></aside></div>`
   }
   function render(state){
+    if(state.page==='customers'){
+      return `<div class="leader-shell workbench-page">${renderSidebar(state)}<main class="leader-main">${customers.render(state.customerData)}</main><div id="customer-detail"></div><div id="leader-toast" aria-live="polite"></div></div>`
+    }
     if(workbench.isPage(state.page)){
       return `<div class="leader-shell workbench-page">${renderSidebar(state)}<main class="leader-main">${workbench.render(state.page,state.workbench)}</main>${workbench.renderPanel(state.workbench)}<div id="leader-toast" aria-live="polite"></div></div>`
     }
     const content=state.demoState==='normal'||onMap(state)?state.page==='overview'?renderOverview(state):state.page==='grid'?renderGrid(state):state.page==='projects'?renderProjects(state):renderFocus(state):renderStatePanel(state)
     return `<div class="leader-shell${onMap(state)?' map-page':''}">${renderSidebar(state)}<main class="leader-main">${renderHeader(state)}${content}</main>${state.drawer?renderDrawer(data().projects.find(p=>p.id===state.drawer)):''}<div id="leader-toast" aria-live="polite"></div></div>`
   }
-  globalThis.LeaderFeature={render,gridMap,workbench,metric,metricsFor,selectedGrid,statusKey,statusLabel,contribution}
+  globalThis.LeaderFeature={render,gridMap,workbench,customers,metric,metricsFor,selectedGrid,statusKey,statusLabel,contribution}
 })()

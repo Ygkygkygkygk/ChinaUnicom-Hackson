@@ -3,10 +3,80 @@
   "version": 1,
   "base": "http://127.0.0.1:4186",
   "endpoints": {
-    "status": {"method":"GET","path":"/api/status","response":{"app":"string","model":"string"}},
-    "analyze": {"method":"POST","path":"/api/analyze","request":{"input":"string"},"response":{"ids":"string[]","need":"string?","pain":"string?","gap":"string?","answer":"string?","industry":"string?","next":"string?","time":"string?"}},
-    "transcribe": {"method":"POST","path":"/api/transcribe","request":{"audio":"base64 WAV string","mimeType":"string"},"response":{"text":"string"}},
-    "upload": {"method":"POST","path":"/api/upload","request":{"name":"string","mimeType":"string","size":"number","data":"base64 file string"},"response":{"id":"string","originalName":"string","mimeType":"string","size":"number","fileUrl":"string","parseStatus":"string","extractedText":"string"}}
+    "status": {
+      "method": "GET",
+      "path": "/api/status",
+      "response": {
+        "app": "string",
+        "model": "string"
+      }
+    },
+    "analyze": {
+      "method": "POST",
+      "path": "/api/analyze",
+      "request": {
+        "input": "string"
+      },
+      "response": {
+        "ids": "string[]",
+        "need": "string?",
+        "pain": "string?",
+        "gap": "string?",
+        "answer": "string?",
+        "industry": "string?",
+        "next": "string?",
+        "time": "string?"
+      }
+    },
+    "transcribe": {
+      "method": "POST",
+      "path": "/api/transcribe",
+      "request": {
+        "audio": "base64 WAV string",
+        "mimeType": "string"
+      },
+      "response": {
+        "text": "string"
+      }
+    },
+    "upload": {
+      "method": "POST",
+      "path": "/api/upload",
+      "request": {
+        "name": "string",
+        "mimeType": "string",
+        "size": "number",
+        "data": "base64 file string"
+      },
+      "response": {
+        "id": "string",
+        "originalName": "string",
+        "mimeType": "string",
+        "size": "number",
+        "fileUrl": "string",
+        "parseStatus": "string",
+        "extractedText": "string"
+      }
+    },
+    "customers": {
+      "method": "GET",
+      "path": "/api/customers",
+      "response": {
+        "customers": "Customer[]"
+      },
+      "leaderProxy": true
+    },
+    "saveCustomer": {
+      "method": "POST",
+      "path": "/api/customers",
+      "request": "Customer",
+      "response": {
+        "customer": "Customer"
+      }
+    }
   },
-  "boundary": {"renderer":"只能通过同源 HTTP 请求访问","host":"密钥只在本机服务端读取"}
+  "boundary": {
+    "renderer": "只能通过同源 HTTP 请求访问",
+    "host": "密钥只在本机服务端读取"
+  }
 }

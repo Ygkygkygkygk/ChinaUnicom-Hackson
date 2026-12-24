@@ -9,6 +9,8 @@ const roots=[
 const root=roots.find(dir=>fs.existsSync(path.join(dir,'客户经理助手.html')))||roots[0]
 const port=Number(process.env.PORT||4186)
 const addr='127.0.0.1:'+port
+const seedPath=fs.existsSync(path.join(__dirname,'customers-seed.json'))?'./customers-seed.json':'../shared/customers/seed.json'
+const customers=require('./customers.cjs')(process.env.ASSISTANT_CUSTOMERS_FILE||path.join(root,'..','.linbao-local','customers.json'),require(seedPath))
 const uploadRoot=process.env.ASSISTANT_UPLOAD_DIR||path.join(os.homedir(),'.cache','unicom-assistant','uploads')
 fs.mkdirSync(uploadRoot,{recursive:true})
 const uploadRules={
@@ -143,6 +145,11 @@ const server=http.createServer(async(req,res)=>{
    if(audio.toString('ascii',0,4)!=='RIFF'||audio.toString('ascii',8,12)!=='WAVE')return send(415,{error:'audio_format'})
    return send(200,{text:await transcribe(audio,input.mimeType)})
   }catch(error){console.warn('DashScope ASR unavailable:',error.message);return send(502,{error:'unavailable'})}finally{active--}
+ }
+ if(pathname==='/api/customers'){
+  if(req.headers['sec-fetch-site']==='cross-site')return send(403,{error:'origin'})
+  if(req.method==='POST'&&(req.headers.origin!=='http://'+host||req.headers['x-assistant']!=='h5'||!req.headers['content-type']?.startsWith('application/json')))return send(403,{error:'origin'})
+  return customers(req,send)
  }
  if(req.method!=='POST'||pathname!=='/api/analyze')return send(404,{error:'missing'})
  if(req.headers.origin!=='http://'+host||req.headers['x-assistant']!=='h5'||!req.headers['content-type']?.startsWith('application/json'))return send(403,{error:'origin'})

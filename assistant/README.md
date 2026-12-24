@@ -51,3 +51,12 @@ node leader-server.cjs
 ```
 
 默认预览地址为 `http://127.0.0.1:4190/`。从「网格进度」进入地图。地图使用 MapLibre GL JS，经本机 Host 加载 OpenFreeMap 的郑州矢量底图，无需 API Key。点击「3D 建筑」进入倾斜视角，建筑覆盖取决于底图数据。底图样式加载失败时可继续使用「仅网格」视图。三个网格是带经纬度的模拟业务边界。
+
+领导端「客户数据」由客户经理端本机 Host 提供。构建 H5 后，在另一个终端启动客户经理端，再通过原来的 `http://127.0.0.1:4186/` 打开 H5，以同步当前浏览器中已有的客户档案。
+
+```bash
+node assistant/build.cjs
+node assistant/server.cjs
+```
+
+本机共享客户档案保存在 `output/.linbao-local/customers.json`。客户经理端的本地缓存用于旧资料迁移及服务暂不可用时重试。自定义 H5 端口时，启动领导端时设置 `ASSISTANT_PORT` 为相同端口。

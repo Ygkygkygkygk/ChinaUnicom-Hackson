@@ -36,8 +36,24 @@ async function serveMap(pathname,res){
 }
 
 const port=Number(process.env.PORT||4190)
+const assistantPort=Number(process.env.ASSISTANT_PORT||4186)
+async function serveCustomers(req,res){
+  function send(status,body){
+    res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).end(body)
+  }
+  if(req.method!=='GET')return send(405,'{"error":"method"}')
+  if(![`127.0.0.1:${port}`,`localhost:${port}`].includes(req.headers.host)||req.headers['sec-fetch-site']==='cross-site')return send(403,'{"error":"origin"}')
+  try{
+    const source=await fetch(`http://127.0.0.1:${assistantPort}/api/customers`,{redirect:'error',signal:AbortSignal.timeout(4000)})
+    if(!source.ok)throw Error('Customer host unavailable')
+    send(200,await source.text())
+  }catch{
+    send(503,'{"error":"customers unavailable"}')
+  }
+}
 http.createServer((req,res)=>{
   const pathname=(req.url||'/').split('?')[0]
+  if(pathname==='/api/customers')return serveCustomers(req,res)
   if(req.method==='GET'&&pathname.startsWith('/map/'))return serveMap(pathname,res)
   let relative
   try{relative=decodeURIComponent(pathname).replace(/^\/+/, '')}catch{

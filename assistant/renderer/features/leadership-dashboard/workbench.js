@@ -20,9 +20,9 @@ globalThis.createLeaderWorkbench=function(helpers){
   const table=(name,columns,rows)=>`<div class="leader-table-wrap"><table class="leader-table" aria-label="${name}"><thead><tr>${columns.map(label=>`<th scope="col">${label}</th>`).join('')}</tr></thead><tbody>${rows.map(cells=>`<tr>${cells.map(cell=>`<td>${cell}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`
   const field=(label,value)=>`<div><dt>${label}</dt><dd>${esc(value)}</dd></div>`
   const paragraph=(label,value)=>`<section class="drawer-block"><h3>${label}</h3><p>${esc(value)}</p></section>`
-  function drawer(name,body,actions=''){
-    return `<div class="leader-drawer-backdrop" data-action="work-close"><aside class="leader-drawer" role="dialog" aria-modal="true" aria-label="${esc(name)}">
-      <div class="leader-drawer-head"><h2>${esc(name)}</h2><button type="button" class="leader-close" data-action="work-close" aria-label="关闭">×</button></div>
+  function drawer(name,body,actions='',closeAction='work-close',closeLabel='关闭'){
+    return `<div class="leader-drawer-backdrop" data-action="${closeAction}"><aside class="leader-drawer" role="dialog" aria-modal="true" aria-label="${esc(name)}">
+      <div class="leader-drawer-head"><h2>${esc(name)}</h2><button type="button" class="leader-close" data-action="${closeAction}" aria-label="${closeLabel}">×</button></div>
       <div class="leader-drawer-body workbench-drawer-body">${body}</div>
       ${actions?`<div class="leader-drawer-foot">${actions}</div>`:''}
     </aside></div>`
@@ -176,5 +176,5 @@ globalThis.createLeaderWorkbench=function(helpers){
       scheduled:seed.snapshot,contact:config.contact,reason:p.block,prompt:'您好，关于'+p.title+'，想进一步核实这件事。'+question,
       feedback:'',review:'',logs:[]}
   }
-  return {initialState,isPage,render,renderPanel,projectRows,projectExport,project,task,plan,makeTask,openTask,reviews,briefing,day,snapshot:seed.snapshot,dated}
+  return {initialState,isPage,render,renderPanel,projectRows,projectExport,project,task,plan,makeTask,openTask,reviews,briefing,day,snapshot:seed.snapshot,dated,drawer,field,paragraph}
 }
