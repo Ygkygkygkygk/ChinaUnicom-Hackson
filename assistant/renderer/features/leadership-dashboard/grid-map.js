@@ -1,12 +1,37 @@
-// Grid shapes are schematic. Coordinates refer to the 768 × 768 local XYZ mosaic,
-// never to administrative boundaries. Adjacent grids share the same edge vertices.
+// Simulated business boundaries georeferenced from the original Zhengzhou XYZ tile extent.
 globalThis.createLeaderMap=function(helpers){
   'use strict'
-  const {data,esc,fmt,pct,rate,bands,statusKey,statusLabel,select,renderGridDetail,renderStatePanel}=helpers
+  const {data,esc,fmt,pct,rate,bands,statusKey,statusLabel,select,managerForGrid,renderGridDetail,renderStatePanel}=helpers
   const shapes=new Map([
-    ['制造网格',{anchor:[225,314],path:'M 93 333 L 123 320 123 284 158 285 163 231 202 234 220 223 264 223 279 212 315 214 317 228 360 224 375 257 365 286 395 313 376 343 367 367 333 364 317 393 295 402 271 393 240 401 227 394 166 402 142 384 107 386 Z'}],
-    ['园区网格',{anchor:[533,318],path:'M 360 224 L 418 210 438 225 478 220 491 231 523 228 525 245 587 241 605 260 636 260 648 294 667 304 651 335 659 369 624 378 623 402 586 401 568 420 528 415 510 427 461 412 428 417 390 401 367 367 376 343 395 313 365 286 375 257 Z'}],
-    ['行业网格',{anchor:[382,481],path:'M 166 402 L 227 394 240 401 271 393 295 402 317 393 333 364 367 367 390 401 428 417 461 412 510 427 528 415 542 447 532 471 560 505 538 523 496 522 486 543 439 541 422 561 400 550 350 555 319 536 290 537 274 517 241 517 218 495 178 495 181 460 158 444 Z'}]
+    ['制造网格',{anchor:[113.54404,34.79745],ring:[
+        [113.49873,34.7921],[113.50903,34.79576],[113.50903,34.80591],[113.52104,34.80563],
+        [113.52276,34.82085],[113.53615,34.82],[113.54233,34.8231],[113.55743,34.8231],
+        [113.56258,34.8262],[113.57494,34.82564],[113.57563,34.8217],[113.59039,34.82282],
+        [113.59554,34.81352],[113.59211,34.80535],[113.60241,34.79774],[113.59589,34.78928],
+        [113.5928,34.78251],[113.58112,34.78336],[113.57563,34.77518],[113.56808,34.77264],
+        [113.55984,34.77518],[113.54919,34.77292],[113.54473,34.7749],[113.52379,34.77264],
+        [113.51555,34.77772],[113.50353,34.77715],[113.49873,34.7921]
+      ]}],
+    ['园区网格',{anchor:[113.64979,34.79633],ring:[
+        [113.59039,34.82282],[113.61031,34.82677],[113.61717,34.82254],[113.63091,34.82395],
+        [113.63537,34.82085],[113.64635,34.8217],[113.64704,34.8169],[113.66833,34.81803],
+        [113.67451,34.81268],[113.68515,34.81268],[113.68927,34.80309],[113.69579,34.80027],
+        [113.6903,34.79153],[113.69305,34.78195],[113.68103,34.77941],[113.68069,34.77264],
+        [113.66798,34.77292],[113.6618,34.76756],[113.64807,34.76897],[113.64189,34.76559],
+        [113.62507,34.76982],[113.61374,34.76841],[113.60069,34.77292],[113.5928,34.78251],
+        [113.59589,34.78928],[113.60241,34.79774],[113.59211,34.80535],[113.59554,34.81352],
+        [113.59039,34.82282]
+      ]}],
+    ['行业网格',{anchor:[113.59795,34.75036],ring:[
+        [113.52379,34.77264],[113.54473,34.7749],[113.54919,34.77292],[113.55984,34.77518],
+        [113.56808,34.77264],[113.57563,34.77518],[113.58112,34.78336],[113.5928,34.78251],
+        [113.60069,34.77292],[113.61374,34.76841],[113.62507,34.76982],[113.64189,34.76559],
+        [113.64807,34.76897],[113.65288,34.75995],[113.64944,34.75318],[113.65906,34.74359],
+        [113.6515,34.73851],[113.63708,34.73879],[113.63365,34.73287],[113.61752,34.73343],
+        [113.61168,34.72779],[113.60413,34.73089],[113.58696,34.72948],[113.57632,34.73484],
+        [113.56636,34.73456],[113.56087,34.7402],[113.54954,34.7402],[113.54164,34.74641],
+        [113.52791,34.74641],[113.52894,34.75628],[113.52104,34.76079],[113.52379,34.77264]
+      ]}]
   ])
   const ranges=bands.map(([name,min],i)=>{
     const max=bands[i+1]?.[1]
@@ -20,7 +45,7 @@ globalThis.createLeaderMap=function(helpers){
   const icons={
     back:'M20 12H4m7-7-7 7 7 7',pin:'M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
     layers:'m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
-    plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6',
+    plus:'M5 12h14M12 5v14',minus:'M5 12h14',fit:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M9 12h6m-3-3v6',rotate:'M20 4v6h-6m6 0a8 8 0 1 0 0 5',
     map:'m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',list:'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
     alert:'M12 8v5m0 3h.01M10 4 2 18q-.5 2 2 2h16q2.5 0 2-2L14 4q-2-3-4 0Z',
     time:'M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z'
@@ -58,36 +83,28 @@ globalThis.createLeaderMap=function(helpers){
         <span>${esc(g.name)}<em>${statusLabel(key(g))}</em></span><strong>${percent(g)}</strong>
         <small>缺口 <b>${fmt(gap(g))}</b> ${unit}</small><i style="--progress:${Math.min(pct(g.actual,g.target),100)}%"></i></button>`).join('')}</div>`
   }
-  function tileLayer(){
-    const tiles=[]
-    for(let y=1624;y<=1626;y++)for(let x=3339;x<=3341;x++){
-      tiles.push(`<img class="leader-map-tile" src="assets/zhengzhou/${x}-${y}.png" draggable="false" alt="">`)
-    }
-    return `<div class="leader-map-tiles" aria-hidden="true">${tiles.join('')}</div>`
-  }
   function mapLabel(g,m){
-    const [x,y]=shapes.get(g.name).anchor
-    const k=key(g), label=esc(g.name), hint=`${label} · ${statusLabel(k)} · 完成 ${fmt(g.actual)} / ${fmt(g.target)} ${esc(m.unit)} · 缺口 ${fmt(gap(g))} ${esc(m.unit)}`
-    return `<button class="leader-map-region" data-action="grid" data-grid="${label}" data-level="${k}" style="left:${100*x/768}%;top:${100*y/768}%" aria-label="${label} ${percent(g)} ${statusLabel(k)}" data-hint="${hint}">
+    const k=key(g), label=esc(g.name), manager='责任经理 '+esc(managerForGrid(g.name))
+    const hint=`${label} · ${statusLabel(k)} · 完成 ${fmt(g.actual)} / ${fmt(g.target)} ${esc(m.unit)} · 缺口 ${fmt(gap(g))} ${esc(m.unit)} · ${manager}`
+    return `<button class="leader-map-region" data-action="grid" data-grid="${label}" data-level="${k}" aria-label="${label} ${percent(g)} ${statusLabel(k)}" aria-description="${manager}" data-hint="${hint}">
       <span>${label}</span><strong>${percent(g)}</strong><em>${k==='warning'||k==='lagging'?icon('alert'):''}${statusLabel(k)}</em>
+      <small>${manager}</small>
     </button>`
   }
   function canvas(m){
     const located=m.grids.filter(g=>shapes.has(g.name))
-    const path=g=>`<path d="${shapes.get(g.name).path}" data-level="${key(g)}" data-grid="${esc(g.name)}" data-action="grid" class="map-area" vector-effect="non-scaling-stroke"/>`
-    const controls=[['plus','放大地图'],['minus','缩小地图'],['fit','恢复全图']]
+    const controls=[['plus','放大地图'],['minus','缩小地图'],['rotate','顺时针旋转地图'],['fit','恢复全图']]
     return `<div class="leader-map-canvas" role="region" aria-label="郑州市网格地图">
-      <div class="map-plane">${tileLayer()}
-        <svg class="map-shapes" aria-hidden="true" viewBox="0 0 768 768" stroke-linejoin="round">${located.map(path).join('')}</svg>
-        ${located.map(g=>mapLabel(g,m)).join('')}
+      <div class="map-surface"></div>
+      <div class="map-labels" hidden>${located.map(g=>mapLabel(g,m)).join('')}</div>
+      <div class="map-layers" role="group" aria-label="底图样式">${icon('layers')}${[['light','浅色'],['street','街道'],['none','仅网格']].map(([id,label])=>`<button data-action="map-layer" data-layer="${id}">${label}</button>`).join('')}
+        <button data-action="map-3d" aria-pressed="false" title="倾斜并放大，查看有高度数据的建筑">3D 建筑</button>
       </div>
-      <div class="map-layers" role="group" aria-label="底图样式">${icon('layers')}${[['light','浅色'],['street','街道'],['none','仅网格']].map(([id,label])=>`<button data-action="map-layer" data-layer="${id}">${label}</button>`).join('')}</div>
-      <div class="map-compass" aria-label="上北"><b>N</b><svg width="18" height="19" viewBox="0 0 18 19" aria-hidden="true"><path d="M9 0 1 18 9 14Z" fill="#233448"/><path d="M9 0 17 18 9 14Z" fill="#98aabe"/></svg></div>
+      <button class="map-compass" data-action="map-north" aria-label="恢复正北（当前方向 0°）"><b>N</b><svg width="18" height="19" viewBox="0 0 18 19" aria-hidden="true"><path d="M9 0 1 18 9 14Z" fill="#233448"/><path d="M9 0 17 18 9 14Z" fill="#98aabe"/></svg></button>
       <div class="map-zoom" role="group" aria-label="缩放地图">${controls.map(([id,title])=>`<button data-action="map-zoom" data-zoom="${id}" aria-label="${title}" title="${title}">${icon(id)}</button>`).join('')}</div>
-      <div class="map-scale"></div><span class="leader-map-attribution">© OpenStreetMap contributors</span>
       <div class="map-hint" id="grid-hint" role="tooltip" hidden></div>
     </div>
-    <div class="map-foot"><span class="map-source">模拟业务边界</span><span class="map-threshold">${thresholds}</span></div>`
+    <div class="map-foot"><span class="map-source" role="status">模拟业务边界</span><span class="map-threshold">${thresholds}</span></div>`
   }
   function ranking(m){
     const rows=[...m.grids].sort((a,b)=>rate(b.actual,b.target)-rate(a.actual,a.target))
@@ -108,5 +125,5 @@ globalThis.createLeaderMap=function(helpers){
     </div>`
     return `<section class="leader-view grid-view">${toolbar(state,m)}${issue?renderStatePanel({...state,demoState:issue}):panel()}</section>`
   }
-  return {back,render,problem,detail:renderGridDetail}
+  return {back,render,problem,detail:renderGridDetail,geography:name=>shapes.get(name)}
 }

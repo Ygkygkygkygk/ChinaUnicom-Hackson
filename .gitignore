@@ -13,6 +13,7 @@
 # Generated H5 delivery files and local acceptance evidence
 /index.html
 /output/
+/node_modules/
 assistant/shared/catalog/catalog.cjs
 
 # Local source attachments and working materials

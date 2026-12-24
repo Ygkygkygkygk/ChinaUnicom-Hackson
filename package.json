@@ -1,0 +1,7 @@
+{
+  "name": "chinaunicom-hackson",
+  "private": true,
+  "dependencies": {
+    "maplibre-gl": "5.24.2"
+  }
+}
